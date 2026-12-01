@@ -1,3 +1,4 @@
+import './play.js';
 import { fmtDate, esc, api, plural, $ } from './art.js';
 import { THEMES } from './themes.js';
 const FIELDS = ['date', 'title', 'theme', 'capacity', 'description'];

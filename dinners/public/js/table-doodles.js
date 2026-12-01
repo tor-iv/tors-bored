@@ -1,16 +1,20 @@
 // Line-art table doodles: black ink, one warm accent (poppy), the odd glaze-green fill.
 const INK = '#1f1c17', POPPY = '#e0592f', GLAZE = '#4e7457', CREME = '#fffbec';
-const svg = (vb, body, cls = '') => `<svg class="doodle ${cls}" viewBox="${vb}" aria-hidden="true" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
-/** Two glasses of red clinking, with a little "cin cin!". */
+const svg = (vb, body, cls = '') => `<svg class="doodle ${cls}" data-drag viewBox="${vb}" aria-hidden="true" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+/** Two glasses of red clinking, with a little "cin cin!". Hover makes them clink. */
 export const cinCin = svg('0 0 140 120', `
-  <path d="M22 30 L50 26 L48 52 Q38 62 28 54 Z" fill="${POPPY}" stroke="none" transform="translate(0 6)"/>
-  <path d="M18 18 L54 14 L52 50 Q40 66 26 54 Z"/>
-  <path d="M39 61 L42 96 M30 98 Q42 94 54 96"/>
-  <path d="M90 32 L116 36 L110 60 Q98 68 90 58 Z" fill="${POPPY}" stroke="none" transform="translate(0 4)"/>
-  <path d="M86 20 L122 25 L114 60 Q100 72 88 58 Z"/>
-  <path d="M101 67 L96 100 M84 100 Q96 98 108 102"/>
-  <path d="M62 10 l6 -6 M70 16 l9 -3 M58 4 l0 -3" stroke="${POPPY}"/>
-  <text x="60" y="118" font-family="Mansalva, cursive" font-size="15" fill="${INK}" stroke="none" transform="rotate(-6 60 112)">cin cin!</text>`, 'd-cincin');
+  <g class="glass-l">
+    <path d="M22 36 L50 32 L48 58 Q38 68 28 60 Z" fill="${POPPY}" stroke="none"/>
+    <path d="M18 18 L54 14 L52 50 Q40 66 26 54 Z"/>
+    <path d="M39 61 L42 96 M30 98 Q42 94 54 96"/>
+  </g>
+  <g class="glass-r">
+    <path d="M90 36 L116 40 L110 64 Q98 72 90 62 Z" fill="${POPPY}" stroke="none"/>
+    <path d="M86 20 L122 25 L114 60 Q100 72 88 58 Z"/>
+    <path d="M101 67 L96 100 M84 100 Q96 98 108 102"/>
+  </g>
+  <path class="clink" d="M62 10 l6 -6 M70 16 l9 -3 M58 4 l0 -3" stroke="${POPPY}"/>
+  <text x="60" y="118" font-family="Nothing You Could Do, cursive" font-size="15" fill="${INK}" stroke="none" transform="rotate(-6 60 112)">cin cin!</text>`, 'd-cincin');
 /** A pair of cherries. */
 export const cherries = svg('0 0 80 90', `
   <path d="M40 8 Q36 30 22 52 M40 8 Q48 34 58 56"/>
@@ -25,7 +29,7 @@ export const lemon = svg('0 0 90 70', `
   <path d="M30 56 q15 6 30 0" stroke-dasharray="2 5"/>`, 'd-lemon');
 /** A taper candle with a flicker. */
 export const candle = svg('0 0 50 130', `
-  <path d="M25 6 Q32 16 25 26 Q18 16 25 6 Z" fill="${POPPY}"/>
+  <path class="flame" d="M25 6 Q32 16 25 26 Q18 16 25 6 Z" fill="${POPPY}"/>
   <path d="M25 26 L25 32"/>
   <path d="M19 34 Q25 31 31 34 L31 104 L19 104 Z"/>
   <path d="M10 104 Q25 98 40 104 Q42 112 25 114 Q8 112 10 104 Z" fill="${GLAZE}" fill-opacity=".45"/>`, 'd-candle');

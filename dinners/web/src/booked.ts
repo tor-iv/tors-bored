@@ -1,4 +1,5 @@
-import { placeSetting, fmtDate, esc, api, $ } from './art.js';
+import './play.js';
+import { stool, placeSetting, fmtDate, esc, api, $ } from './art.js';
 import type { ReservationView, MountTasteGame } from './types.js';
 
 const q = new URLSearchParams(location.search);
@@ -11,7 +12,7 @@ try {
   $('#when').textContent = reservation.cancelled_at ? 'this reservation was cancelled' : `${dinner.title} · ${day} at ${time}`;
   const names = [reservation.name, ...reservation.guests];
   if (!reservation.cancelled_at) showCalendarLinks(dinner.date, dinner.title, dinner.theme, names.length);
-  $('#table').innerHTML = names.map((n, i) => `<div class="place">${placeSetting(i + 1)}<div class="place-card">${esc(n)}</div></div>`).join('');
+  $('#table').innerHTML = names.map((n, i) => `<div class="place">${placeSetting(i + 1)}<div class="place-card" data-drag>${esc(n)}</div>${stool(true, i + 2)}</div>`).join('');
 
   $('#cancel').onclick = async (e) => {
     e.preventDefault();

@@ -1,4 +1,5 @@
-import { placeSetting, fmtDate, esc, api, $ } from './art.js';
+import './play.js';
+import { stool, placeSetting, fmtDate, esc, api, $ } from './art.js';
 const q = new URLSearchParams(location.search);
 const rid = Number(q.get('r')), token = q.get('t') ?? '';
 const game = $('#game');
@@ -9,7 +10,7 @@ try {
     const names = [reservation.name, ...reservation.guests];
     if (!reservation.cancelled_at)
         showCalendarLinks(dinner.date, dinner.title, dinner.theme, names.length);
-    $('#table').innerHTML = names.map((n, i) => `<div class="place">${placeSetting(i + 1)}<div class="place-card">${esc(n)}</div></div>`).join('');
+    $('#table').innerHTML = names.map((n, i) => `<div class="place">${placeSetting(i + 1)}<div class="place-card" data-drag>${esc(n)}</div>${stool(true, i + 2)}</div>`).join('');
     $('#cancel').onclick = async (e) => {
         e.preventDefault();
         if (!confirm('cancel your seat(s)?'))

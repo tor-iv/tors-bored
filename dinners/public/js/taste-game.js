@@ -56,6 +56,9 @@
         { keys: ["hot pot", "hotpot"], emoji: "pot", q: "Pick your broth", sub: "The pot is bubbling. What's in it?",
             opts: [["chili", "Numbing Sichuan mala"], ["mushroom", "Mushroom & kombu"], ["tomato", "Tangy tomato"], ["drumstick", "Silky chicken bone"]],
             extra: [["dots", "Fish balls"], ["steak", "Thin-sliced beef"], ["tofu", "Fried tofu skin"]] },
+        { keys: ["soup", "souper"], emoji: "pot", q: "What's in your bowl?", sub: "Souper Sunday. Pick the soup you'd swim in.",
+            opts: [["tomato", "Roasted tomato & grilled cheese"], ["chili", "Spicy noodle soup"], ["potato", "Creamy potato leek"], ["leaf", "Brothy greens & beans"]],
+            extra: [["leaf", "Fresh herbs on top"], ["cheese", "Parmesan rind"], ["pepper", "Chili crisp"]] },
         { keys: ["dumpling"], emoji: "dumpling", q: "Your dumpling destiny", sub: "If you were a dumpling, you'd be…",
             opts: [["dumpling", "Juicy pork & chive"], ["leaf", "Veggie & glass noodle"], ["shrimp", "Shrimp har gow"], ["cheese", "Cheesy pierogi"]],
             extra: [["ginger", "Ginger"], ["leaf", "Napa cabbage"], ["garlic", "Lots of garlic"]] },
@@ -91,55 +94,55 @@
     // from public/styles.css, with fallbacks so the game still works alone.
     const PAPER = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .4 0 0 0 0 .42 0 0 0 0 .25 0 0 0 .08 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>');
     const CSS = `
-  .tg{--g-paper:var(--paper,#f6f0dc);--g-card:var(--card,#fffbec);--g-ink:var(--ink,#1f1c17);--g-soft:var(--ink-soft,#6a6450);
+  .tg{--g-paper:var(--paper,#fbf6e9);--g-card:var(--card,#fffdf6);--g-ink:var(--ink,#1f1c17);--g-soft:var(--ink-soft,#6a6450);
       --g-olive:var(--glaze,var(--olive,#4e7457));--g-olive-deep:var(--olive-deep,#3b5a43);--g-rim:var(--glaze-rim,#9b6b3c);--g-leaf:var(--leaf,#a8c47a);--g-mint:var(--mint,#d7e6b8);
       --g-sage:var(--sage,#8fae6b);--g-marigold:var(--marigold,#efb43f);--g-blossom:var(--blossom,#e79aa9);--g-poppy:var(--poppy,#e0592f);
-      --g-lavender:var(--lavender,#a796c8);--g-sky:var(--sky,#9cc3cf);
+      --g-lavender:var(--lavender,#a796c8);--g-butter:var(--butter,#f8dc7a);--g-pink:var(--pink,#f6b9c4);--g-sky:var(--sky,#9cc3cf);
       --g-display:var(--display,"Caprasimo"),Georgia,serif;--g-hand:var(--hand,"Mansalva"),"Segoe Print",cursive;--g-body:var(--body,"Bricolage Grotesque"),system-ui,sans-serif;
       --g-wob:255px 18px 225px 18px/18px 225px 18px 255px;
       font-family:var(--g-body);font-size:1.02rem;line-height:1.45;color:var(--g-ink);
-      background:url('${PAPER}'),radial-gradient(circle at 10% 6%,rgba(168,196,122,.45),transparent 30%),radial-gradient(circle at 94% 90%,rgba(231,154,169,.3),transparent 32%),radial-gradient(circle at 88% 10%,rgba(239,180,63,.25),transparent 26%),radial-gradient(circle at 6% 94%,rgba(167,150,200,.22),transparent 28%),var(--g-paper);
-      border:2.5px solid var(--g-ink);border-radius:var(--g-wob);box-shadow:5px 6px 0 var(--g-rim);
+      background:url('${PAPER}'),radial-gradient(circle at 10% 6%,rgba(215,230,184,.7),transparent 32%),radial-gradient(circle at 94% 90%,rgba(231,154,169,.28),transparent 32%),radial-gradient(circle at 88% 10%,rgba(246,211,122,.3),transparent 28%),radial-gradient(circle at 6% 94%,rgba(156,195,207,.25),transparent 30%),var(--g-card);
+      border:2.5px solid var(--g-ink);border-radius:var(--g-wob);box-shadow:5px 6px 0 rgba(31,28,23,.18);
       padding:28px 20px 22px;max-width:560px;margin:0 auto;box-sizing:border-box;position:relative}
   .tg *{box-sizing:border-box}
   .tg::before{content:"";position:absolute;top:-12px;left:50%;width:120px;height:26px;transform:translateX(-50%) rotate(-3deg);
-      background:repeating-linear-gradient(45deg,rgba(168,196,122,.8) 0 8px,rgba(215,230,184,.8) 8px 16px);border-radius:2px}
-  .tg h2{font-family:var(--g-display);font-weight:400;font-size:1.9rem;margin:.1em 0 .25em;line-height:1.08;letter-spacing:-.01em;color:var(--g-olive-deep)}
+      background:repeating-linear-gradient(45deg,rgba(231,154,169,.6) 0 8px,rgba(255,251,236,.7) 8px 16px);border-radius:2px}
+  .tg h2{font-family:var(--g-display);font-weight:400;font-size:1.9rem;margin:.1em 0 .25em;line-height:1.08;letter-spacing:-.01em;color:var(--g-ink)}
   .tg h2.tg-script{font-family:var(--script,"Nothing You Could Do"),cursive;color:var(--wine,#9b2226);font-size:2.4rem;line-height:1.15;text-align:center;letter-spacing:0}
   .tg h2.tg-h-ico{display:flex;align-items:center;gap:8px}
-  .tg h2 .tg-hl{background:linear-gradient(transparent 58%,rgba(168,196,122,.6) 58% 90%,transparent 90%)}
+  .tg h2 .tg-hl{background:linear-gradient(transparent 58%,rgba(246,211,122,.7) 58% 90%,transparent 90%)}
   .tg p{margin:.2em 0 .8em;color:var(--g-soft)}
   .tg .tg-ico{display:inline-flex;line-height:0;flex:none}
   .tg .tg-ico-row{display:inline-flex;gap:2px;justify-content:center}
   .tg .tg-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--g-hand);font-size:1.15rem;color:var(--g-soft);margin-bottom:4px;gap:8px}
   .tg .tg-bar{height:11px;border:2px solid var(--g-ink);border-radius:20px 6px 18px 8px;overflow:hidden;margin-bottom:16px;background:var(--g-card)}
-  .tg .tg-bar>i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--g-leaf) 0 6px,var(--g-sage) 6px 12px);transition:width .35s}
+  .tg .tg-bar>i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--g-blossom) 0 6px,#f3c4cc 6px 12px);transition:width .35s}
   .tg .tg-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
   .tg button{font:inherit;color:inherit;cursor:pointer}
   .tg .tg-card{background:var(--g-card);border:2px solid var(--g-ink);border-radius:var(--g-wob);padding:12px 14px 14px;text-align:left;box-shadow:3px 3px 0 var(--g-ink);transition:transform .15s,background .15s}
   .tg .tg-grid .tg-card:nth-child(odd){transform:rotate(-1.5deg)}
   .tg .tg-grid .tg-card:nth-child(even){transform:rotate(1.2deg)}
-  .tg .tg-card:hover{transform:rotate(0) translateY(-3px)!important;background:var(--g-mint)}
-  .tg .tg-card.on{background:var(--g-mint)}
+  .tg .tg-card:hover{transform:rotate(0) translateY(-3px)!important;background:#fdf3cf}
+  .tg .tg-card.on{background:var(--g-butter)}
   .tg .tg-card b{display:block;margin:.2em 0 .1em;font-family:var(--g-hand);font-weight:400;font-size:1.35rem;line-height:1.05}
   .tg .tg-card small{color:var(--g-soft);font-size:.92rem;line-height:1.3;display:block}
   .tg .tg-big{display:flex;align-items:center;justify-content:center;margin:6px auto 0;width:150px;height:150px;border-radius:50%;
       background:radial-gradient(circle,var(--g-card) 0 66%,var(--g-ink) 67% 68.5%,var(--g-mint) 69.5% 100%);border:2px solid var(--g-ink)}
-  .tg .tg-name{text-align:center;font-family:var(--g-display);font-size:1.7rem;margin:8px 0 12px;color:var(--g-olive-deep)}
+  .tg .tg-name{text-align:center;font-family:var(--g-display);font-size:1.7rem;margin:8px 0 12px;color:var(--g-ink)}
   .tg .tg-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .tg .tg-pill{font-family:var(--g-hand);font-size:1.15rem;border:2px solid var(--g-ink);background:var(--g-card);border-radius:20px 8px 22px 10px;padding:5px 14px;transform:rotate(-.6deg)}
   .tg .tg-pill:nth-child(even){transform:rotate(.8deg)}
   .tg .tg-pill-ico{display:inline-flex;align-items:center;gap:6px;padding:3px 14px 3px 6px}
-  .tg .tg-pill.on{background:var(--g-leaf)}
-  .tg .tg-vote{flex:1;min-width:92px;padding:10px 8px;border-radius:var(--g-wob);border:2px solid var(--g-ink);background:var(--g-card);font-family:var(--g-hand);font-weight:400;font-size:1.25rem;box-shadow:3px 3px 0 var(--g-ink);display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  .tg .tg-pill.on{background:var(--g-pink)}
+  .tg .tg-vote{flex:1;min-width:0;padding:10px 8px;border-radius:var(--g-wob);border:2px solid var(--g-ink);background:var(--g-card);font-family:var(--g-hand);font-weight:400;font-size:1.2rem;white-space:nowrap;box-shadow:3px 3px 0 var(--g-ink);display:inline-flex;align-items:center;justify-content:center;gap:4px}
   .tg .tg-vote:active,.tg .tg-go:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--g-ink)}
-  .tg .tg-vote.nope:hover{background:#f6d6c8}.tg .tg-vote.meh:hover{background:#f3e7c4}.tg .tg-vote.love:hover{background:var(--g-mint)}
-  .tg .tg-go{display:block;width:100%;margin-top:20px;padding:12px;border:2.5px solid var(--g-ink);border-radius:var(--g-wob);background:var(--g-olive);color:var(--g-card);
+  .tg .tg-vote.nope:hover{background:#f6d6c8}.tg .tg-vote.meh:hover{background:#f3e7c4}.tg .tg-vote.love:hover{background:var(--g-pink)}
+  .tg .tg-go{display:block;width:100%;margin-top:20px;padding:12px;border:2.5px solid var(--g-ink);border-radius:var(--g-wob);background:var(--g-butter);color:var(--g-ink);
       font-family:var(--g-hand);font-weight:400;font-size:1.55rem;box-shadow:4px 4px 0 var(--g-ink)}
-  .tg .tg-go:hover{background:var(--g-olive-deep)}
+  .tg .tg-go:hover{background:var(--g-pink)}
   .tg .tg-go:disabled{opacity:.5;cursor:default}
   .tg .tg-skip{background:none;border:0;color:var(--g-soft);font-family:var(--g-hand);font-size:1.1rem;text-decoration:underline wavy var(--g-sage);margin-top:10px;display:block;margin-inline:auto}
-  .tg input[type=range]{width:100%;accent-color:var(--g-olive)}
+  .tg input[type=range]{width:100%;accent-color:var(--g-poppy)}
   .tg input[type=text]{width:100%;padding:10px 4px;border:0;border-bottom:2px dashed var(--g-ink);background:transparent;color:inherit;font-family:var(--g-hand);font-size:1.35rem;outline:none}
   .tg input[type=text]:focus{border-bottom-style:solid;border-color:var(--g-olive)}
   .tg .tg-chili{display:flex;justify-content:center;min-height:60px}
@@ -156,9 +159,36 @@
   .tg .tg-tent dt{color:var(--g-soft);font-family:var(--g-hand);font-size:1.08rem}
   .tg .tg-tent dd{margin:0}
   .tg .tg-err{color:var(--g-poppy)}
+  .tg .tg-table{display:flex;align-items:flex-end;justify-content:center;gap:4px}
+  .tg .tg-table .tg-big{margin:6px 0 0}
+  .tg .tg-stool{transform-origin:50% 100%;animation:tg-bob 2.6s ease-in-out infinite}
+  .tg .tg-stool.r{animation-delay:-1.3s;transform:scaleX(-1)}
+  .tg .tg-stool:hover{animation:tg-hop .5s ease-out}
+  .tg .tg-stools{display:flex;justify-content:center;gap:8px;margin:2px 0 6px}
+  .tg .tg-stool.hop{animation:tg-hop .55s ease-out 3 both}
+  @keyframes tg-bob{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -3px;rotate:-3deg}}
+  @keyframes tg-hop{0%,100%{translate:0 0}35%{translate:0 -12px;rotate:-6deg}60%{translate:0 0;scale:1.08 .9}80%{scale:.97 1.03}}
+  @keyframes tg-wiggle{0%,100%{rotate:0deg}25%{rotate:-8deg}50%{rotate:6deg}75%{rotate:-3deg}}
+  @keyframes tg-press{0%{scale:1}40%{scale:.92}100%{scale:1}}
+  .tg .tg-card:hover .tg-ico svg,.tg .tg-pill:hover .tg-ico svg,.tg .tg-vote:hover .tg-ico svg,.tg h2.tg-h-ico:hover .tg-ico svg{animation:tg-wiggle .5s ease-in-out}
+  .tg .tg-card:active,.tg .tg-pill:active{animation:tg-press .2s ease-out}
+  .tg .tg-pill{transition:transform .15s,background .15s}
+  .tg .tg-pill:hover{transform:rotate(-2deg) translateY(-2px)}
+  .tg .tg-pill.on .tg-ico svg{animation:tg-hop .45s ease-out}
+  .tg .tg-go{transition:transform .15s,background .15s}
+  .tg .tg-go:hover:not(:disabled){transform:translateY(-2px) rotate(-.6deg)}
+  .tg .tg-big .tg-ico svg{transition:transform .25s}
+  .tg .tg-big:hover .tg-ico svg{transform:rotate(-6deg) scale(1.06)}
+  .tg .tg-swipe{position:relative;touch-action:pan-y;cursor:grab;user-select:none;transition:transform .25s cubic-bezier(.3,1.4,.5,1);padding:4px 0}
+  .tg .tg-swipe.drag{cursor:grabbing;transition:none}
+  .tg .tg-swipe.fling{transition:transform .2s ease-in,opacity .2s;opacity:0}
+  .tg .tg-stamp{position:absolute;top:18px;font-family:var(--g-script,var(--script,"Nothing You Could Do")),cursive;font-size:2rem;padding:0 10px;border:2.5px solid currentColor;border-radius:12px 4px 14px 6px;pointer-events:none}
+  .tg .tg-stamp.love{left:6px;color:var(--g-wine,var(--wine,#9b2226));rotate:-14deg;opacity:var(--love,0)}
+  .tg .tg-stamp.nope{right:6px;color:var(--g-poppy);rotate:12deg;opacity:var(--nope,0)}
+  .tg .tg-hint{text-align:center;font-family:var(--g-hand);font-size:1rem;margin:0 0 8px}
   @keyframes tg-pop{0%{transform:rotate(-2deg) scale(.9);opacity:0}100%{transform:none;opacity:1}}
   .tg .tg-step{animation:tg-pop .25s ease-out}
-  @media (prefers-reduced-motion:reduce){.tg .tg-step{animation:none}}
+  @media (prefers-reduced-motion:reduce){.tg .tg-step,.tg .tg-stool,.tg .tg-ico svg,.tg .tg-card,.tg .tg-pill{animation:none!important}.tg .tg-swipe{transition:none}}
   @media (max-width:420px){.tg h2{font-size:1.6rem}.tg .tg-grid{gap:10px}}
   `;
     function el(tag, attrs, ...kids) {
@@ -183,6 +213,39 @@
         return span;
     }
     const spiceIcons = (lvl, size = 44) => el("span", { class: "tg-ico-row" }, SPICE[lvl].icons.map((i) => ico(i, size)));
+    /** Ingredient card you can fling: right = love, left = nope. Taps still use the buttons. */
+    function swipeCard(item, vote) {
+        const card = el("div", { class: "tg-swipe", role: "group", "aria-label": item.name }, el("div", { class: "tg-big" }, ico(item.emoji, 110)), el("div", { class: "tg-name" }, item.name), el("span", { class: "tg-stamp love" }, "love!"), el("span", { class: "tg-stamp nope" }, "nope"));
+        let x0 = 0, dx = 0, dragging = false;
+        const paint = () => {
+            card.style.transform = `translateX(${dx}px) rotate(${dx / 14}deg)`;
+            card.style.setProperty("--love", String(Math.max(0, Math.min(1, dx / 90))));
+            card.style.setProperty("--nope", String(Math.max(0, Math.min(1, -dx / 90))));
+        };
+        card.addEventListener("pointerdown", (e) => { dragging = true; x0 = e.clientX; dx = 0; card.setPointerCapture(e.pointerId); card.classList.add("drag"); });
+        card.addEventListener("pointermove", (e) => { if (!dragging)
+            return; dx = e.clientX - x0; paint(); });
+        const end = () => {
+            if (!dragging)
+                return;
+            dragging = false;
+            card.classList.remove("drag");
+            if (Math.abs(dx) > 90) {
+                const v = dx > 0 ? "love" : "nope";
+                card.classList.add("fling");
+                dx = dx > 0 ? 420 : -420;
+                paint();
+                setTimeout(() => vote(v), 200);
+            }
+            else {
+                dx = 0;
+                paint();
+            }
+        };
+        card.addEventListener("pointerup", end);
+        card.addEventListener("pointercancel", end);
+        return card;
+    }
     function newAnswers() {
         return {
             vibe: null,
@@ -285,7 +348,7 @@
         }
         const screens = {
             intro() {
-                frame(el("div", { class: "tg-big" }, ico("plate", 110)), isPlusOne() ? el("h2", {}, `Pass the phone to ${guest()}!`) : el("h2", { class: "tg-script" }, `you're in, ${guest()}!`), el("p", {}, `Now the fun part: a few quick rounds, about a minute. Your answers help tor cook up the menu${o.theme ? ` for “${o.theme}”` : ""}. No wrong answers, except lying about allergies.`), el("button", { class: "tg-go", onclick: next }, "Let's play"));
+                frame(el("div", { class: "tg-table" }, ico("stool", 58, "tg-ico tg-stool"), el("div", { class: "tg-big" }, ico("plate", 110)), ico("stool", 58, "tg-ico tg-stool r")), isPlusOne() ? el("h2", {}, `Pass the phone to ${guest()}!`) : el("h2", { class: "tg-script" }, `you're in, ${guest()}!`), el("p", {}, `Now the fun part: a few quick rounds, about a minute. Your answers help tor cook up the menu${o.theme ? ` for “${o.theme}”` : ""}. No wrong answers, except lying about allergies.`), el("button", { class: "tg-go", onclick: next }, "Let's play"));
             },
             vibe() {
                 frame(el("h2", {}, "Pick your dinner spirit animal"), el("p", {}, "Who's sitting in your chair tonight?"), el("div", { class: "tg-grid" }, VIBES.map((v) => el("button", { class: "tg-card" + (a.vibe === v.id ? " on" : ""), onclick: () => { a.vibe = v.id; next(); } }, ico(v.emoji, 52), el("b", {}, v.title), el("small", {}, v.blurb)))));
@@ -310,7 +373,7 @@
                     else
                         render();
                 };
-                frame(el("h2", {}, "Love it, meh, or nope?"), el("p", {}, `Rapid fire. ${ingIdx + 1} of ${deck.length}. Trust your gut.`), el("div", { class: "tg-big" }, ico(item.emoji, 110)), el("div", { class: "tg-name" }, item.name), el("div", { class: "tg-row" }, el("button", { class: "tg-vote nope", onclick: () => vote("nope") }, ico("cross", 28), "Nope"), el("button", { class: "tg-vote meh", onclick: () => vote("meh") }, ico("squiggle", 28), "Meh"), el("button", { class: "tg-vote love", onclick: () => vote("love") }, ico("heart", 28), "Love it")));
+                frame(el("h2", {}, "Love it, meh, or nope?"), el("p", {}, `Rapid fire. ${ingIdx + 1} of ${deck.length}. Trust your gut.`), swipeCard(item, vote), el("p", { class: "tg-hint" }, "Drag it right to love, left to nope, or tap below."), el("div", { class: "tg-row" }, el("button", { class: "tg-vote nope", onclick: () => vote("nope") }, ico("cross", 28), "Nope"), el("button", { class: "tg-vote meh", onclick: () => vote("meh") }, ico("squiggle", 28), "Meh"), el("button", { class: "tg-vote love", onclick: () => vote("love") }, ico("heart", 28), "Love it")));
             },
             safety() {
                 const chips = (list, arr) => el("div", { class: "tg-row", style: "justify-content:flex-start" }, list.map((x) => {
@@ -411,7 +474,11 @@
                 throw new Error(`HTTP ${res.status}`);
         }
         function done() {
-            box.replaceChildren(el("div", { class: "tg-step" }, el("div", { class: "tg-big" }, ico("party", 110)), el("h2", {}, "The chef has been briefed."), el("p", {}, o.guestNames.length > 1 ? "Everyone's taste cards are in. See you at the table!" : "Your taste card is in. See you at the table!")));
+            box.replaceChildren(el("div", { class: "tg-step" }, el("div", { class: "tg-big" }, ico("party", 110)), el("div", { class: "tg-stools", "aria-hidden": "true" }, o.guestNames.map((_, i) => {
+                const st = ico("stool", 46, "tg-ico tg-stool hop");
+                st.style.animationDelay = `${i * 0.12}s`;
+                return st;
+            })), el("h2", {}, "The chef has been briefed."), el("p", {}, o.guestNames.length > 1 ? "Everyone's taste cards are in. See you at the table!" : "Your taste card is in. See you at the table!")));
             if (typeof o.onDone === "function")
                 o.onDone();
         }

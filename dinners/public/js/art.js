@@ -22,7 +22,7 @@ export function flower(x, y, size, seed) {
     }).join('');
     return `<g stroke-width="1.5"><path d="M${x} ${y + size * 0.4} Q${x - size * 0.4} ${y + size * 1.3} ${x - size * 0.1} ${y + size * 2}"/><path d="M${x - size * 0.25} ${y + size * 1.3} q-${size * 0.6} -${size * 0.1} -${size * 0.7} -${size * 0.5} q${size * 0.5} -${size * 0.1} ${size * 0.7} ${size * 0.5}z" fill="#4e7457" fill-opacity=".35"/>${petals}<circle cx="${x}" cy="${y}" r="${(size * 0.2).toFixed(1)}" fill="${accent ? '#1f1c17' : '#e0592f'}"/></g>`;
 }
-const INK = '#1f1c17', GLAZE = '#4e7457', RIM = '#9b6b3c', POPPY = '#e0592f', CREME = '#fffbec';
+const INK = '#1f1c17', GLAZE = '#9dbf9a', GLAZE_DEEP = '#4e7457', RIM = '#c39463', POPPY = '#e0592f', CREME = '#fffbec';
 /**
  * A full place setting in black line art: tor's green-glaze plate with a toasted rim,
  * fork, knife, spoon, a glass of red, and a little flower. filled=false draws an empty dashed spot.
@@ -34,6 +34,7 @@ export function placeSetting(seed = 1, { filled = true } = {}) {
         ? `<path d="${wobblyCircle(100, 82, 46, r)}" fill="${RIM}"/>
        <path d="${wobblyCircle(100, 82, 39, r)}" fill="${GLAZE}" stroke="none"/>
        <path d="${wobblyCircle(100, 82, 39, r)}" stroke="${INK}" stroke-width="1.4" opacity=".55"/>
+       <path d="${wobblyCircle(100, 82, 30, r)}" stroke="${GLAZE_DEEP}" stroke-width="1.6" opacity=".7"/>
        <path d="M84 70 q6 -6 13 -5" stroke="${CREME}" stroke-width="2" opacity=".55"/>`
         : `<path d="${wobblyCircle(100, 82, 46, r)}" ${dash}/><path d="${wobblyCircle(100, 82, 39, r)}" ${dash}/>`;
     return `<svg viewBox="0 0 200 150" aria-hidden="true" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -50,8 +51,23 @@ export function placeSetting(seed = 1, { filled = true } = {}) {
 export function miniPlate(taken, seed = 1) {
     const r = rng(seed);
     return taken
-        ? `<svg viewBox="0 0 24 24" aria-hidden="true" stroke="#1f1c17" stroke-width="1.3"><path d="${wobblyCircle(12, 12, 9.5, r)}" fill="#9b6b3c"/><path d="${wobblyCircle(12, 12, 6.5, r)}" fill="#4e7457"/></svg>`
+        ? `<svg viewBox="0 0 24 24" aria-hidden="true" stroke="#1f1c17" stroke-width="1.3"><path d="${wobblyCircle(12, 12, 9.5, r)}" fill="#c39463"/><path d="${wobblyCircle(12, 12, 6.5, r)}" fill="#9dbf9a"/></svg>`
         : `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="${wobblyCircle(12, 12, 9.5, r)}"/><path d="${wobblyCircle(12, 12, 6.5, r)}"/></svg>`;
+}
+/**
+ * A little red Vietnamese plastic street stool, line-drawn.
+ * taken=true is the red stool; false is an empty outline waiting for someone.
+ */
+export function stool(taken, seed = 1) {
+    const r = rng(seed + 7), j = () => (r() - 0.5) * 1.4;
+    const red = '#d23b2a', fill = taken ? red : 'none', ink = taken ? '#1f1c17' : 'currentColor';
+    return `<svg class="stool${taken ? ' taken' : ''}" viewBox="0 0 40 44" aria-hidden="true" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M${8 + j()} 14 L${4 + j()} 40 M${32 + j()} 14 L${36 + j()} 40 M${14 + j()} 15 L${12 + j()} 41 M${26 + j()} 15 L${28 + j()} 41" stroke="${taken ? '#a3281c' : ink}" stroke-width="${taken ? 3.2 : 1.6}"/>
+    <path d="M${7 + j()} 29 Q20 ${33 + j()} ${33 + j()} 29" stroke="${taken ? '#a3281c' : ink}" stroke-width="${taken ? 2.6 : 1.4}"/>
+    <path d="M5 9 Q5 4 20 4 Q35 4 35 9 L34 13 Q34 17 20 17 Q6 17 6 13 Z" fill="${fill}"/>
+    <path d="M5 9 Q20 14 35 9"/>
+    ${taken ? '<path d="M12 7.5 q6 -2 12 -1" stroke="#fffbec" stroke-width="1.4" opacity=".7"/><ellipse cx="20" cy="10.5" rx="3.6" ry="1.4" fill="#1f1c17" stroke="none" opacity=".55"/>' : '<ellipse cx="20" cy="10.5" rx="3.6" ry="1.4"/>'}
+  </svg>`;
 }
 export const underline = `<svg class="scribble" viewBox="0 0 300 20" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M5 12 C60 2 110 18 160 9 S260 4 295 11"/></svg>`;
 export function fmtDate(iso) {
