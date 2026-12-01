@@ -1,8 +1,10 @@
 import { miniPlate, underline, fmtDate, esc, api, plural, $ } from './art.js';
 import { mountRules } from './themes.js';
+import { mountHeroDoodles } from './table-doodles.js';
 import type { Dinner } from './types.js';
 
 mountRules();
+mountHeroDoodles($('.hero'));
 $('#ul').innerHTML = underline;
 const board = $('#board');
 

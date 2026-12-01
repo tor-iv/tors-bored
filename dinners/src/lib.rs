@@ -58,6 +58,7 @@ pub fn app(state: AppState, public_dir: &str) -> Router {
         .route("/reservations", post(reservations::create))
         .route("/reservations/{id}", get(reservations::get_one))
         .route("/reservations/{id}/cancel", post(reservations::cancel))
+        .route("/reservations/{id}/calendar.ics", get(reservations::calendar))
         .route("/admin/login", post(login))
         .route("/admin/logout", post(logout))
         .route("/admin/me", get(me))

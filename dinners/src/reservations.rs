@@ -117,3 +117,59 @@ pub async fn cancel(State(state): State<AppState>, Path(id): Path<i64>, Query(q)
         Ok(Json(json!({ "ok": true })))
     }).await?
 }
+
+/// "2026-12-11T19:00" -> "20261211T190000" (floating local time), plus hours.
+fn ics_time(date: &str, add_hours: u32) -> Option<String> {
+    let (d, t) = date.split_once('T')?;
+    let ymd: Vec<u32> = d.split('-').map(|x| x.parse().ok()).collect::<Option<_>>()?;
+    let hm: Vec<u32> = t.split(':').map(|x| x.parse().ok()).collect::<Option<_>>()?;
+    let (mut y, mut m, mut day, mut h) = (ymd[0], ymd[1], ymd[2], hm[0] + add_hours);
+    if h >= 24 {
+        h -= 24;
+        day += 1;
+        let dim = match m { 2 => if (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 { 29 } else { 28 }, 4 | 6 | 9 | 11 => 30, _ => 31 };
+        if day > dim { day = 1; m += 1; if m > 12 { m = 1; y += 1; } }
+    }
+    Some(format!("{y:04}{m:02}{day:02}T{h:02}{:02}00", hm[1]))
+}
+
+fn ics_escape(s: &str) -> String {
+    s.replace('\\', "\\\\").replace(';', r"\;").replace(',', "\\,").replace('\n', "\\n")
+}
+
+/// Apple / Outlook calendar file for a reservation.
+pub async fn calendar(State(state): State<AppState>, Path(id): Path<i64>, Query(q): Query<TokenQuery>, headers: HeaderMap) -> AppResult<axum::response::Response> {
+    use axum::response::IntoResponse;
+    let token = token_from(&headers, &q);
+    let (date, title, theme, party) = tokio::task::spawn_blocking(move || -> AppResult<_> {
+        let conn = state.db.get()?;
+        if !check_token(&conn, id, &token) { return Err(not_found("Reservation not found")); }
+        Ok(conn.query_row(
+            "SELECT d.date, d.title, d.theme, r.party_size FROM reservations r JOIN dinners d ON d.id = r.dinner_id WHERE r.id = ?1",
+            [id], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, Option<String>>(2)?, r.get::<_, i64>(3)?)))?)
+    }).await??;
+    let start = ics_time(&date, 0).ok_or_else(|| not_found("Bad date"))?;
+    let end = ics_time(&date, 3).ok_or_else(|| not_found("Bad date"))?;
+    let mut desc = format!("Party of {party}. Tor cooks, you bring good company (and a drink or a fun household item if you like).");
+    if let Some(t) = &theme { desc = format!("Theme: {t}. {desc}"); }
+    let location = std::env::var("DINNER_LOCATION").unwrap_or_default();
+    let body = format!(
+        "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//tors-bored//dinners//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:reservation-{id}@tors-bored.com\r\nDTSTAMP:{start}\r\nDTSTART:{start}\r\nDTEND:{end}\r\nSUMMARY:{}\r\nDESCRIPTION:{}\r\n{}END:VEVENT\r\nEND:VCALENDAR\r\n",
+        ics_escape(&format!("{title} at tor's")), ics_escape(&desc),
+        if location.is_empty() { String::new() } else { format!("LOCATION:{}\r\n", ics_escape(&location)) });
+    Ok((
+        [(axum::http::header::CONTENT_TYPE, "text/calendar; charset=utf-8"),
+         (axum::http::header::CONTENT_DISPOSITION, "attachment; filename=\"tors-dinner.ics\"")],
+        body,
+    ).into_response())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn ics_times() {
+        assert_eq!(super::ics_time("2026-12-11T19:00", 0).unwrap(), "20261211T190000");
+        assert_eq!(super::ics_time("2026-12-31T22:30", 3).unwrap(), "20270101T013000");
+        assert_eq!(super::ics_time("2028-02-28T23:00", 3).unwrap(), "20280229T020000");
+    }
+}

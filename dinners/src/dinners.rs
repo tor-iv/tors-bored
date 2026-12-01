@@ -5,6 +5,9 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use crate::{auth::require_admin, error::*, reservations::{clean, guest_names, seats_taken}, AppState};
 
+/// tor's one-bedroom fits 6 to 10 now, maybe 12 in spring.
+const MAX_SEATS: f64 = 12.0;
+
 const COLS: &str = "d.id, d.date, d.title, d.theme, d.description, d.capacity, d.created_at, \
   (SELECT COALESCE(SUM(party_size),0) FROM reservations r WHERE r.dinner_id = d.id AND r.cancelled_at IS NULL)";
 
@@ -53,7 +56,7 @@ fn validate(b: &DinnerInput) -> AppResult<Valid> {
     let title = clean(&b.title, 120);
     if title.is_empty() { return Err(bad("Give the dinner a title")); }
     let cap = b.capacity.unwrap_or(0.0);
-    if cap.fract() != 0.0 || !(1.0..=200.0).contains(&cap) { return Err(bad("Capacity should be 1 to 200")); }
+    if cap.fract() != 0.0 || !(1.0..=MAX_SEATS).contains(&cap) { return Err(bad(format!("Seats should be 1 to {MAX_SEATS}"))); }
     let opt = |s: String| if s.is_empty() { None } else { Some(s) };
     Ok(Valid { date, title, theme: opt(clean(&b.theme, 120)), description: opt(clean(&b.description, 2000)), capacity: cap as i64 })
 }
