@@ -46,8 +46,4 @@ jobs:
             # tors-brain/infra/fieldhouse.md footguns).
             docker compose up -d --force-recreate tors
 
-            # Dinners (Rust, dinners/). Built after tors, never in parallel —
-            # the box has no swap.
-            docker compose build dinners
-            docker compose up -d --force-recreate dinners
             docker image prune -f

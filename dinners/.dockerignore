@@ -1,5 +1,0 @@
-target
-data
-web/node_modules
-.env
-*.db
