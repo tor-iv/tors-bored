@@ -1407,3 +1407,57 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
 }
+
+/* ── Garden piece page ───────────────────────────────────────────────────── */
+.garden-piece {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 28px;
+  align-items: start;
+  margin-top: 26px;
+}
+@media (max-width: 640px) { .garden-piece { grid-template-columns: 1fr; gap: 22px; } }
+.garden-piece-title {
+  font-family: var(--display-face);
+  font-size: clamp(30px, 4.6vw, 40px);
+  line-height: 1.02;
+  margin: 2px 0 10px;
+}
+.garden-chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0 0 18px; }
+.garden-chips li {
+  font-family: var(--hand);
+  font-size: 15px;
+  line-height: 1;
+  padding: 5px 10px 6px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--mint);
+}
+.garden-chips li:nth-child(3n+2) { background: var(--butter); }
+.garden-chips li:nth-child(3n) { background: var(--pink-light); }
+.garden-price-card {
+  background: var(--bg-well);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 var(--linen);
+  padding: 16px 18px 18px;
+  margin-bottom: 14px;
+}
+.garden-price-label { font-family: var(--hand); font-size: 18px; color: var(--ink-muted); line-height: 1; }
+.garden-price { font-family: var(--hand); font-size: 44px; line-height: 1.05; color: var(--ink); }
+.garden-price-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--ink-muted); margin: 2px 0 14px; }
+.garden-time-left { font-family: var(--script); font-size: 19px; color: var(--wine); line-height: 1.2; }
+.garden-note { font-family: var(--hand); font-size: 17px; color: var(--wine); margin: 0 0 12px; }
+[data-theme="garden"] .garden-cta { width: 100%; font-size: 24px; padding: 12px 20px 14px; }
+.garden-desc { font-size: 16px; line-height: 1.6; margin: 0 0 14px; max-width: 60ch; }
+.garden-specs { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; font-size: 15px; }
+.garden-specs dt { font-family: var(--hand); font-size: 17px; color: var(--ink-muted); }
+.garden-specs dd { margin: 0; }
+.garden-bids { list-style: none; padding: 0; margin: 0; font-size: 14px; color: var(--ink-muted); }
+.garden-bids li { display: flex; align-items: baseline; gap: 6px; padding: 5px 0; }
+.garden-bids li .leader { flex: 1; border-bottom: 1.5px dashed var(--border); }
+.garden-bid-amt { font-family: var(--hand); font-size: 18px; color: var(--ink); }
+.garden-bid-top { font-family: var(--hand); font-size: 14px; background: var(--mint); border: 1.5px solid var(--ink); border-radius: 999px; padding: 1px 8px 2px; color: var(--ink); }
+.garden-bids li.top .garden-bid-amt { color: var(--wine); }
+/* most pots are taller than wide: give the piece photo a portrait frame */
+.garden-piece .receipt-photo-frame { aspect-ratio: 4 / 5 !important; }
