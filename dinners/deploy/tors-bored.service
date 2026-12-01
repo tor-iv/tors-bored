@@ -1,0 +1,16 @@
+[Unit]
+Description=tors-bored dinner site
+After=network.target
+
+[Service]
+User=torsbored
+WorkingDirectory=/opt/tors-bored
+EnvironmentFile=/opt/tors-bored/.env
+ExecStart=/opt/tors-bored/tors-bored
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/tors-bored/data
+
+[Install]
+WantedBy=multi-user.target
