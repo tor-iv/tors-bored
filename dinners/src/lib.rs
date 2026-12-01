@@ -50,7 +50,9 @@ async fn login(State(state): State<AppState>, headers: axum::http::HeaderMap, ja
         // Backstop against IP rotation: a high global cap (the password is long and random,
         // so this only needs to stop a flood, not a determined guesser).
         let total: u32 = map.values().map(|(n, _)| *n).sum();
-        if (total >= LOGIN_GLOBAL_MAX_FAILURES || map.len() >= 10_000) && !map.contains_key(&ip) && !ok {
+        // Strict for everyone (even a correct password) so the 429 can't act as an oracle;
+        // a multi-IP flood can lock the admin out for one window, which is acceptable here.
+        if total >= LOGIN_GLOBAL_MAX_FAILURES || map.len() >= 10_000 {
             return Err(AppError(axum::http::StatusCode::TOO_MANY_REQUESTS, "Too many attempts. Try again in a few minutes.".into()));
         }
         let entry = map.entry(ip.clone()).or_insert((0, std::time::Instant::now()));
