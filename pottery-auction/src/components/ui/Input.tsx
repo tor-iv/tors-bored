@@ -1,7 +1,7 @@
 'use client';
 
 import { type InputHTMLAttributes, forwardRef } from 'react';
-import { useTheme } from '@/contexts/ThemeContext';
+import { useTheme, isPaperTheme } from '@/contexts/ThemeContext';
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -12,7 +12,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ label, error, className = '', id, ...props }, ref) => {
     const { theme } = useTheme();
 
-    if (theme === 'receipt') {
+    if (isPaperTheme(theme)) {
       return (
         <div className="w-full">
           {label && (

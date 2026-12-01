@@ -1,16 +1,25 @@
 'use client';
 
-import { useTheme, type Theme } from '@/contexts/ThemeContext';
+import { useTheme, isPaperTheme, type Theme } from '@/contexts/ThemeContext';
 
 const NEXT_THEME_LABEL: Record<Theme, string> = {
-  y2k: 'RECEIPT',
+  garden: 'RECEIPT',
   receipt: 'Y2K',
+  y2k: 'GARDEN',
 };
 
 export default function ThemeToggle() {
   const { theme, cycleTheme } = useTheme();
 
-  if (theme === 'receipt') {
+  if (theme === 'garden') {
+    return (
+      <button onClick={cycleTheme} title={`Switch to ${NEXT_THEME_LABEL[theme]} theme`} className="garden-theme-toggle">
+        switch the look
+      </button>
+    );
+  }
+
+  if (isPaperTheme(theme)) {
     return (
       <button
         onClick={cycleTheme}

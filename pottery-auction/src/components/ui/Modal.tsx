@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
-import { useTheme } from '@/contexts/ThemeContext';
+import { useTheme, isPaperTheme } from '@/contexts/ThemeContext';
 import ReceiptDivider from '@/components/theme/receipt/ReceiptDivider';
 import Win98Modal from '@/components/theme/y2k/Win98Modal';
 
@@ -52,7 +52,7 @@ export default function Modal({ isOpen, onClose, title, children, className = ''
             transition={{ duration: 0.2, ease: 'easeOut' }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
           >
-            {theme === 'receipt' ? (
+            {isPaperTheme(theme) ? (
               <div
                 className={`receipt-modal relative ${className}`}
                 style={{ fontFamily: 'var(--font-display, "IBM Plex Mono", monospace)' }}

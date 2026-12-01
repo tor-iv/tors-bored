@@ -84,7 +84,7 @@ export default async function OrderDetailPage({ params }: Props) {
   const firstItem = orderItemsMapped[0]?.item ?? null;
 
   const cookieStore = await cookies();
-  const theme = cookieStore.get('theme')?.value ?? 'receipt';
+  const theme = cookieStore.get('theme')?.value ?? 'garden';
 
   if (theme === 'y2k') {
     return <Y2KOrderDetail order={order} />;

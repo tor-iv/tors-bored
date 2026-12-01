@@ -142,7 +142,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         ref={ref}
-        className={`${buttonVariants({ theme, intent: resolvedIntent, size })} ${className}`}
+        className={`${buttonVariants({ theme: theme === 'garden' ? 'receipt' : theme, intent: resolvedIntent, size })} ${className}`}
         disabled={isLoading || disabled}
         {...props}
       >

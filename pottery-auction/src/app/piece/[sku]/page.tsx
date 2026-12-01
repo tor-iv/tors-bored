@@ -45,7 +45,7 @@ export default async function PiecePage({ params }: Props) {
     .limit(20);
 
   const cookieStore = await cookies();
-  const theme = cookieStore.get('theme')?.value ?? 'receipt';
+  const theme = cookieStore.get('theme')?.value ?? 'garden';
 
   const isSold = !!item.sold_at;
   const isReserved = isCurrentlyReserved(item);

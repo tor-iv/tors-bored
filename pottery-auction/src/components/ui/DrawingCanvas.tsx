@@ -15,7 +15,7 @@ export default function DrawingCanvas({ onSave, placeholder = "Draw your idea" }
   const [brushSize, setBrushSize] = useState(3);
   const [history, setHistory] = useState<string[]>([]);
   const { theme } = useTheme();
-  const accentByTheme = { y2k: '#000080', receipt: '#1a1a1a' };
+  const accentByTheme = { y2k: '#000080', receipt: '#1a1a1a', garden: '#4e7457' };
   const themeAccent = accentByTheme[theme];
 
   // Drawing colors
