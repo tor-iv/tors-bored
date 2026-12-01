@@ -2,7 +2,6 @@
 // theme stickers on each dinner card and a wall of draggable theme stickers.
 // Food doodles and pottery plates come from the game's doodles.js (a classic script loaded first).
 import { placeSetting, stool, flower } from './art.js';
-import { sprig } from './table-doodles.js';
 import { THEMES } from './themes.js';
 
 declare function doodle(id: string, size?: number): string;
@@ -34,9 +33,9 @@ function tablescape(): string {
   const dishes = ['dumpling', 'pot', 'sushi'];
   const centre = hasDoodles()
     ? `<svg class="centre" viewBox="0 0 260 150" aria-hidden="true">
-        ${potteryPlate(130, 78, 70, 41, true)}
-        ${dishes.map((d, i) => `<svg x="${74 + i * 40}" y="${54 + (i === 1 ? -4 : 4)}" width="44" height="44" viewBox="0 0 48 48">${doodleInner(d)}</svg>`).join('')}
-        <g stroke="#1f1c17" stroke-width="1.6" fill="none">${flower(26, 30, 12, 3)}${flower(232, 112, 10, 4)}</g>
+        ${potteryPlate(130, 78, 70, 41, false)}
+        ${dishes.map((d, i) => `<svg x="${74 + i * 40}" y="${54 + (i === 1 ? -4 : 4)}" width="46" height="46" viewBox="0 0 48 48">${doodleInner(d)}</svg>`).join('')}
+        
       </svg>`
     : '';
   const stools = [0, 1, 2, 3].map((k) => `<span class="ts-stool s${k}" data-drag>${stool(true, 90 + k)}</span>`).join('');
@@ -47,7 +46,7 @@ function tablescape(): string {
       <div class="setting b">${placeSetting(23)}</div>
     </div>
     ${stools}
-    <span class="ts-sprig">${sprig}</span>
+    
   </section>`;
 }
 
@@ -60,7 +59,7 @@ function howItWorks(): string {
   const art = (k: string, i: number) => {
     if (k === 'place') return placeSetting(5 + i);
     if (k === 'calendar') return `<svg viewBox="0 0 120 100" aria-hidden="true" fill="none" stroke="#1f1c17" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M18 22 Q60 18 102 22 L100 88 Q60 92 20 88 Z" fill="#fffdf6"/><path d="M18 22 Q60 18 102 22 L102 38 Q60 35 18 38 Z" fill="#f6b9c4"/>
+        <path d="M18 22 Q60 18 102 22 L100 88 Q60 92 20 88 Z" fill="#fffdf7"/><path d="M18 22 Q60 18 102 22 L102 38 Q60 35 18 38 Z" fill="#f4b6c2"/>
         <path d="M38 12 v16 M82 12 v16"/>
         <path d="M32 52 h8 M52 52 h8 M72 52 h8 M32 68 h8 M72 68 h8 M32 82 h8 M52 82 h8"/>
         <path d="M48 62 Q56 56 64 62 Q66 74 56 78 Q46 74 48 62 Z" fill="#e0592f"/></svg>`;
@@ -80,7 +79,7 @@ function themeWall(): string {
     <h2 class="wall-title">on tor&rsquo;s someday list</h2>
     <p class="wall-sub">drag them around, they are stickers</p>
     <div class="stickers">
-      ${THEMES.map((t, i) => `<span class="sticker k${i % 5}" data-drag style="--r:${((i * 37) % 11) - 5}deg">
+      ${THEMES.map((t, i) => `<span class="sticker k${i % 5}" data-drag style="--r:${((i * 37) % 5) - 2}deg">
         ${hasDoodles() ? doodle(themeDoodleId(t), 40) : ''}<span>${label(t)}</span></span>`).join('')}
     </div>
   </section>`;
