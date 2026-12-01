@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import ReceiptNav from './ReceiptNav';
 import { useTheme } from '@/contexts/ThemeContext';
-import { VaseDoodle, BowlsDoodle, MugDoodle, Swash } from '@/components/theme/garden/GardenDoodles';
+import { VaseDoodle, BowlsDoodle, Swash } from '@/components/theme/garden/GardenDoodles';
 
 /** Ticking DATE + CASHIER row. Hydration-safe: the timestamp is empty on the
  *  server and on the first client paint; the interval starts in an effect. */
@@ -56,7 +56,6 @@ function GardenMasthead() {
         <div className="garden-hero">
           <VaseDoodle className="garden-doodle garden-doodle--vase" />
           <BowlsDoodle className="garden-doodle garden-doodle--bowls" />
-          <MugDoodle className="garden-doodle garden-doodle--mug" />
           <h1>
             handmade pots,
             <br />
