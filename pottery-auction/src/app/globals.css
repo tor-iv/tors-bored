@@ -1461,3 +1461,138 @@ html {
 .garden-bids li.top .garden-bid-amt { color: var(--wine); }
 /* most pots are taller than wide: give the piece photo a portrait frame */
 .garden-piece .receipt-photo-frame { aspect-ratio: 4 / 5 !important; }
+
+/* ── Garden auctions list ────────────────────────────────────────────────── */
+.garden-auc-head { text-align: center; margin: 26px auto 8px; max-width: 560px; }
+.garden-auc-swash { display: block; width: 150px; margin: 4px auto 10px; color: var(--glaze); }
+.garden-auc-title {
+  font-family: var(--display-face);
+  font-size: clamp(30px, 5vw, 42px);
+  line-height: 1.05;
+  margin: 0;
+}
+.garden-auc-sub { font-family: var(--hand); font-size: 19px; margin: 0; color: var(--ink); }
+.garden-closes { font-family: var(--script); font-size: 21px; color: var(--wine); white-space: nowrap; }
+.garden-auc-how { font-size: 15px; line-height: 1.55; color: var(--ink-muted); margin: 8px auto 0; max-width: 46ch; }
+.garden-sort { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 18px 0 26px; }
+.garden-sort button {
+  font-family: var(--hand);
+  font-size: 16px;
+  line-height: 1;
+  padding: 6px 12px 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform .15s ease;
+}
+.garden-sort button:hover { transform: translateY(-1px); }
+.garden-sort button[aria-pressed="true"] { background: var(--mint); }
+.garden-lots {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 34px 26px;
+}
+.garden-lot { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 24px; }
+.garden-lot-photo { display: block; transition: transform .2s ease; }
+.garden-lot-photo:hover { transform: rotate(1deg) translateY(-2px); }
+.garden-lot .receipt-photo-frame { aspect-ratio: 4 / 5 !important; }
+.garden-lot:nth-child(even) .receipt-photo-frame { transform: rotate(1deg); }
+.garden-lot-body { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.garden-lot-body .garden-lot-price { margin-top: auto; }
+.garden-lot-title { font-family: var(--display-face); font-size: 21px; line-height: 1.1; margin: 0; }
+.garden-lot-title a { color: inherit; text-decoration: none; }
+.garden-lot-title a:hover { text-decoration: underline wavy var(--vermilion); text-underline-offset: 4px; }
+.garden-lot-price { display: flex; justify-content: space-between; align-items: end; gap: 10px; border-top: 1.5px dashed var(--border); padding-top: 8px; }
+.garden-lot-amt { font-family: var(--hand); font-size: 30px; line-height: 1.05; }
+.garden-lot-status {
+  font-family: var(--hand);
+  font-size: 14px;
+  line-height: 1;
+  padding: 4px 9px 5px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--bg-well);
+  margin-bottom: 6px;
+  white-space: nowrap;
+}
+.garden-lot-status.is-hot { background: var(--butter); }
+[data-theme="garden"] .garden-lot .garden-cta { font-size: 21px; padding: 9px 16px 11px; }
+.garden-lot-other, .garden-bidslip-cancel {
+  font-family: var(--hand);
+  font-size: 15px;
+  color: var(--ink-muted);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline wavy var(--border);
+  text-underline-offset: 4px;
+  align-self: center;
+}
+.garden-lot-other:hover, .garden-bidslip-cancel:hover { color: var(--wine); text-decoration-color: var(--vermilion); }
+.garden-empty { text-align: center; font-family: var(--hand); font-size: 18px; color: var(--ink-muted); padding: 40px 0 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.garden-empty p { margin: 0; max-width: 40ch; }
+.garden-empty-big { font-family: var(--display-face); font-size: 30px; color: var(--ink); }
+
+/* ── Garden bid slip (modal) ─────────────────────────────────────────────── */
+.garden-bidslip { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.garden-bidslip-kicker { font-family: var(--script); font-size: 19px; color: var(--wine); line-height: 1; }
+.garden-bidslip-title { font-family: var(--display-face); font-size: 28px; line-height: 1.05; margin: -4px 0 0; }
+.garden-bidslip-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  background: var(--bg-well);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 10px 14px 12px;
+}
+.garden-bidslip-num { font-family: var(--hand); font-size: 26px; line-height: 1.1; }
+.garden-bidslip-num.is-min { color: var(--glaze); }
+.garden-bidslip-label { font-family: var(--hand); font-size: 18px; margin-bottom: -6px; }
+.garden-bidslip-input {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--bg);
+  padding: 4px 12px;
+}
+.garden-bidslip-input:focus-within { box-shadow: 0 0 0 3px var(--mint); }
+.garden-bidslip-input span { font-family: var(--hand); font-size: 28px; color: var(--ink-muted); }
+.garden-bidslip-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: var(--hand);
+  font-size: 30px;
+  color: var(--ink);
+  padding: 2px 0;
+}
+.garden-bidslip-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.garden-bidslip-quick button {
+  font-family: var(--hand);
+  font-size: 17px;
+  padding: 6px 0 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+.garden-bidslip-quick button:hover { background: var(--bg-well); }
+.garden-bidslip-quick button[aria-pressed="true"] { background: var(--butter); }
+.garden-bidslip .garden-note { margin: 0; }
+[data-theme="garden"] .garden-bidslip-input input:focus { outline: none !important; box-shadow: none !important; border: 0 !important; }
+.garden-bidslip-input input::-webkit-outer-spin-button,
+.garden-bidslip-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.garden-bidslip-input input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+.garden-bidslip-fine { font-size: 13px; line-height: 1.5; color: var(--ink-muted); margin: -2px 0 0; text-align: center; }

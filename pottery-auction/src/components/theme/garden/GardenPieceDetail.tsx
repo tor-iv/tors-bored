@@ -120,7 +120,7 @@ export default function GardenPieceDetail({
             ) : isReserved ? (
               <p className="garden-note">someone&apos;s checking out with this one. check back soon</p>
             ) : isAuction && auctionActive ? (
-              <Link href="/auctions" className="receipt-action-btn garden-cta">place a bid</Link>
+              <Link href={`/auctions#lot-${sku}`} className="receipt-action-btn garden-cta">place a bid</Link>
             ) : isBuyNow ? (
               <Link href={`/checkout?sku=${sku}`} className="receipt-action-btn garden-cta">buy it now</Link>
             ) : null}
