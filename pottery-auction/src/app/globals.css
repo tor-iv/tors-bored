@@ -1407,3 +1407,243 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
 }
+
+/* ── Garden piece page ───────────────────────────────────────────────────── */
+.garden-piece {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 28px;
+  align-items: start;
+  margin-top: 26px;
+}
+@media (max-width: 640px) { .garden-piece { grid-template-columns: 1fr; gap: 22px; } }
+.garden-piece-title {
+  font-family: var(--display-face);
+  font-size: clamp(30px, 4.6vw, 40px);
+  line-height: 1.02;
+  margin: 2px 0 10px;
+}
+.garden-chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0 0 18px; }
+.garden-chips li {
+  font-family: var(--hand);
+  font-size: 15px;
+  line-height: 1;
+  padding: 5px 10px 6px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--mint);
+}
+.garden-chips li:nth-child(3n+2) { background: var(--butter); }
+.garden-chips li:nth-child(3n) { background: var(--pink-light); }
+.garden-price-card {
+  background: var(--bg-well);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 var(--linen);
+  padding: 16px 18px 18px;
+  margin-bottom: 14px;
+}
+.garden-price-label { font-family: var(--hand); font-size: 18px; color: var(--ink-muted); line-height: 1; }
+.garden-price { font-family: var(--hand); font-size: 44px; line-height: 1.05; color: var(--ink); }
+.garden-price-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--ink-muted); margin: 2px 0 14px; }
+.garden-time-left { font-family: var(--script); font-size: 19px; color: var(--wine); line-height: 1.2; }
+.garden-note { font-family: var(--hand); font-size: 17px; color: var(--wine); margin: 0 0 12px; }
+[data-theme="garden"] .garden-cta { width: 100%; font-size: 24px; padding: 12px 20px 14px; }
+.garden-desc { font-size: 16px; line-height: 1.6; margin: 0 0 14px; max-width: 60ch; }
+.garden-specs { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; font-size: 15px; }
+.garden-specs dt { font-family: var(--hand); font-size: 17px; color: var(--ink-muted); }
+.garden-specs dd { margin: 0; }
+.garden-bids { list-style: none; padding: 0; margin: 0; font-size: 14px; color: var(--ink-muted); }
+.garden-bids li { display: flex; align-items: baseline; gap: 6px; padding: 5px 0; }
+.garden-bids li .leader { flex: 1; border-bottom: 1.5px dashed var(--border); }
+.garden-bid-amt { font-family: var(--hand); font-size: 18px; color: var(--ink); }
+.garden-bid-top { font-family: var(--hand); font-size: 14px; background: var(--mint); border: 1.5px solid var(--ink); border-radius: 999px; padding: 1px 8px 2px; color: var(--ink); }
+.garden-bids li.top .garden-bid-amt { color: var(--wine); }
+/* most pots are taller than wide: give the piece photo a portrait frame */
+.garden-piece .receipt-photo-frame { aspect-ratio: 4 / 5 !important; }
+
+/* ── Garden auctions list ────────────────────────────────────────────────── */
+.garden-auc-head { text-align: center; margin: 26px auto 8px; max-width: 560px; }
+.garden-auc-swash { display: block; width: 150px; margin: 4px auto 10px; color: var(--glaze); }
+.garden-auc-title {
+  font-family: var(--display-face);
+  font-size: clamp(30px, 5vw, 42px);
+  line-height: 1.05;
+  margin: 0;
+}
+.garden-auc-sub { font-family: var(--hand); font-size: 19px; margin: 0; color: var(--ink); }
+.garden-closes { font-family: var(--script); font-size: 21px; color: var(--wine); white-space: nowrap; }
+.garden-auc-how { font-size: 15px; line-height: 1.55; color: var(--ink-muted); margin: 8px auto 0; max-width: 46ch; }
+.garden-sort { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 18px 0 26px; }
+.garden-sort button {
+  font-family: var(--hand);
+  font-size: 16px;
+  line-height: 1;
+  padding: 6px 12px 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform .15s ease;
+}
+.garden-sort button:hover { transform: translateY(-1px); }
+.garden-sort button[aria-pressed="true"] { background: var(--mint); }
+.garden-lots {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 34px 26px;
+}
+.garden-lot { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 24px; }
+.garden-lot-photo { display: block; transition: transform .2s ease; }
+.garden-lot-photo:hover { transform: rotate(1deg) translateY(-2px); }
+.garden-lot .receipt-photo-frame { aspect-ratio: 4 / 5 !important; }
+.garden-lot:nth-child(even) .receipt-photo-frame { transform: rotate(1deg); }
+.garden-lot-body { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.garden-lot-body .garden-lot-price { margin-top: auto; }
+.garden-lot-title { font-family: var(--display-face); font-size: 21px; line-height: 1.1; margin: 0; }
+.garden-lot-title a { color: inherit; text-decoration: none; }
+.garden-lot-title a:hover { text-decoration: underline wavy var(--vermilion); text-underline-offset: 4px; }
+.garden-lot-price { display: flex; justify-content: space-between; align-items: end; gap: 10px; border-top: 1.5px dashed var(--border); padding-top: 8px; }
+.garden-lot-amt { font-family: var(--hand); font-size: 30px; line-height: 1.05; }
+.garden-lot-status {
+  font-family: var(--hand);
+  font-size: 14px;
+  line-height: 1;
+  padding: 4px 9px 5px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--bg-well);
+  margin-bottom: 6px;
+  white-space: nowrap;
+}
+.garden-lot-status.is-hot { background: var(--butter); }
+[data-theme="garden"] .garden-lot .garden-cta { font-size: 21px; padding: 9px 16px 11px; }
+.garden-lot-other, .garden-bidslip-cancel {
+  font-family: var(--hand);
+  font-size: 15px;
+  color: var(--ink-muted);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline wavy var(--border);
+  text-underline-offset: 4px;
+  align-self: center;
+}
+.garden-lot-other:hover, .garden-bidslip-cancel:hover { color: var(--wine); text-decoration-color: var(--vermilion); }
+.garden-empty { text-align: center; font-family: var(--hand); font-size: 18px; color: var(--ink-muted); padding: 40px 0 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.garden-empty p { margin: 0; max-width: 40ch; }
+.garden-empty-big { font-family: var(--display-face); font-size: 30px; color: var(--ink); }
+
+/* ── Garden bid slip (modal) ─────────────────────────────────────────────── */
+.garden-bidslip { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.garden-bidslip-kicker { font-family: var(--script); font-size: 19px; color: var(--wine); line-height: 1; }
+.garden-bidslip-title { font-family: var(--display-face); font-size: 28px; line-height: 1.05; margin: -4px 0 0; }
+.garden-bidslip-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  background: var(--bg-well);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 10px 14px 12px;
+}
+.garden-bidslip-num { font-family: var(--hand); font-size: 26px; line-height: 1.1; }
+.garden-bidslip-num.is-min { color: var(--glaze); }
+.garden-bidslip-label { font-family: var(--hand); font-size: 18px; margin-bottom: -6px; }
+.garden-bidslip-input {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--bg);
+  padding: 4px 12px;
+}
+.garden-bidslip-input:focus-within { box-shadow: 0 0 0 3px var(--mint); }
+.garden-bidslip-input span { font-family: var(--hand); font-size: 28px; color: var(--ink-muted); }
+.garden-bidslip-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: var(--hand);
+  font-size: 30px;
+  color: var(--ink);
+  padding: 2px 0;
+}
+.garden-bidslip-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.garden-bidslip-quick button {
+  font-family: var(--hand);
+  font-size: 17px;
+  padding: 6px 0 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+.garden-bidslip-quick button:hover { background: var(--bg-well); }
+.garden-bidslip-quick button[aria-pressed="true"] { background: var(--butter); }
+.garden-bidslip .garden-note { margin: 0; }
+
+/* ── Garden checkout + confirmation ──────────────────────────────────────── */
+.garden-notice { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 34px 0 10px; }
+.garden-notice p { margin: 0; max-width: 44ch; font-size: 16px; line-height: 1.6; color: var(--ink-muted); }
+.garden-notice-title { font-family: var(--display-face); font-size: clamp(30px, 5vw, 40px); line-height: 1.05; margin: 0; }
+.garden-notice-photo { width: min(260px, 70%); margin-bottom: 8px; }
+.garden-notice-photo .receipt-photo-frame, .garden-co-pot .receipt-photo-frame, .garden-done-pics .receipt-photo-frame { aspect-ratio: 4 / 5 !important; }
+.garden-co { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 30px; align-items: start; margin-top: 26px; }
+@media (max-width: 680px) { .garden-co { grid-template-columns: 1fr; gap: 24px; } }
+.garden-co-pot { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 20px; }
+@media (max-width: 680px) {
+  .garden-co-pot { position: static; display: grid; grid-template-columns: 110px 1fr; gap: 4px 16px; align-items: center; }
+  .garden-co-pot .garden-bidslip-kicker { grid-column: 1 / -1; }
+  .garden-co-pot > :nth-child(2) { grid-row: span 3; }
+}
+.garden-co-title { font-family: var(--display-face); font-size: 24px; line-height: 1.1; margin: 4px 0 0; }
+.garden-co-price { font-family: var(--hand); font-size: 30px; line-height: 1; }
+.garden-co-main { display: flex; flex-direction: column; gap: 16px; }
+.garden-co-main form { display: flex; flex-direction: column; gap: 16px; }
+.garden-co-card {
+  background: var(--bg);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 var(--linen);
+  padding: 16px 18px 18px;
+}
+.garden-co-step { display: flex; align-items: center; gap: 10px; font-family: var(--display-face); font-size: 22px; line-height: 1.1; margin: 0 0 12px; }
+.garden-co-step span {
+  flex: none;
+  width: 28px; height: 28px;
+  display: grid; place-items: center;
+  font-family: var(--hand); font-size: 17px;
+  background: var(--mint);
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+}
+.garden-co-sum { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; margin: 0; font-size: 15px; }
+.garden-co-sum dt { color: var(--ink-muted); }
+.garden-co-sum dd { margin: 0; text-align: right; font-family: var(--hand); font-size: 18px; }
+.garden-co-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1.5px dashed var(--border); margin-top: 10px; padding-top: 8px; font-family: var(--hand); font-size: 20px; }
+.garden-co-total span:last-child { font-size: 34px; color: var(--wine); line-height: 1; }
+.garden-co-error p { margin: 0; color: var(--ink-muted); line-height: 1.6; }
+.garden-done { display: flex; flex-direction: column; align-items: center; gap: 22px; margin-top: 24px; }
+.garden-done-head { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.garden-done-head p { margin: 0; max-width: 44ch; color: var(--ink-muted); line-height: 1.6; }
+.garden-done-pics { display: flex; justify-content: center; gap: 18px; width: 100%; }
+.garden-done-pics > * { width: min(220px, 60%) !important; }
+.garden-done .garden-co-card { width: 100%; max-width: 440px; }
+.garden-done-ship { margin-top: 14px; font-size: 15px; line-height: 1.5; }
+.garden-done-ref { margin-top: 12px; font-size: 13px; color: var(--ink-muted); }
+.garden-done-actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: center; }
+[data-theme="garden"] .garden-bidslip-input input:focus { outline: none !important; box-shadow: none !important; border: 0 !important; }
+.garden-bidslip-input input::-webkit-outer-spin-button,
+.garden-bidslip-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.garden-bidslip-input input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+.garden-bidslip-fine { font-size: 13px; line-height: 1.5; color: var(--ink-muted); margin: -2px 0 0; text-align: center; }

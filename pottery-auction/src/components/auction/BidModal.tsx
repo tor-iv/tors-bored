@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { modalOverlay, modalContent } from '@/lib/animation-variants';
 import ReceiptDivider from '@/components/theme/receipt/ReceiptDivider';
+import { useTheme } from '@/contexts/ThemeContext';
 
 // Raw API item shape (snake_case from DB)
 export interface RawItem {
@@ -35,6 +36,8 @@ export default function BidModal({ isOpen, onClose, item, onSubmitBid, bidError,
   const [bidAmount, setBidAmount] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const { theme } = useTheme();
+  const isGarden = theme === 'garden';
 
   // Reset state when item changes or modal opens
   useEffect(() => {
@@ -59,7 +62,7 @@ export default function BidModal({ isOpen, onClose, item, onSubmitBid, bidError,
     e.preventDefault();
     const amount = parseFloat(bidAmount);
     if (isNaN(amount) || amount < minBid) {
-      setError(`MINIMUM BID IS $${minBid.toFixed(2)}`);
+      setError(isGarden ? `the lowest bid you can place is $${minBid.toFixed(2)}` : `MINIMUM BID IS $${minBid.toFixed(2)}`);
       return;
     }
     setIsLoading(true);
@@ -68,7 +71,8 @@ export default function BidModal({ isOpen, onClose, item, onSubmitBid, bidError,
       await onSubmitBid(amount);
       // onClose is called by parent on success
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message.toUpperCase() : 'FAILED TO PLACE BID');
+      const msg = err instanceof Error ? err.message : 'failed to place bid';
+      setError(isGarden ? msg.toLowerCase() : msg.toUpperCase());
     } finally {
       setIsLoading(false);
     }
@@ -87,7 +91,7 @@ export default function BidModal({ isOpen, onClose, item, onSubmitBid, bidError,
             animate="visible"
             exit="hidden"
             className="fixed inset-0 z-50"
-            style={{ backgroundColor: 'rgba(26,26,26,0.65)' }}
+            style={{ backgroundColor: isGarden ? 'rgba(31,28,23,0.45)' : 'rgba(26,26,26,0.65)' }}
             onClick={onClose}
           />
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -97,9 +101,67 @@ export default function BidModal({ isOpen, onClose, item, onSubmitBid, bidError,
               animate="visible"
               exit="hidden"
               className="receipt-modal w-full max-w-sm"
-              style={{ transform: 'rotate(-0.3deg)' }}
+              style={{ transform: isGarden ? undefined : 'rotate(-0.3deg)' }}
               onClick={(e) => e.stopPropagation()}
             >
+              {isGarden ? (
+                <form onSubmit={handleSubmit} className="garden-bidslip" noValidate>
+                  <div className="garden-bidslip-kicker">your bid on</div>
+                  <h2 className="garden-bidslip-title">{item.title}</h2>
+                  <div className="garden-bidslip-row">
+                    <div>
+                      <div className="garden-price-label">current bid</div>
+                      <div className="garden-bidslip-num">{item.current_bid ? `$${currentBid.toFixed(2)}` : 'no bids yet'}</div>
+                    </div>
+                    <div>
+                      <div className="garden-price-label">you can bid from</div>
+                      <div className="garden-bidslip-num is-min">${minBid.toFixed(2)}</div>
+                    </div>
+                  </div>
+
+                  <label className="garden-bidslip-label" htmlFor="garden-bid-amount">how much?</label>
+                  <div className="garden-bidslip-input">
+                    <span aria-hidden>$</span>
+                    <input
+                      id="garden-bid-amount"
+                      type="number"
+                      inputMode="decimal"
+                      value={bidAmount}
+                      onChange={(e) => { setBidAmount(e.target.value); setError(''); }}
+                      placeholder={minBid.toFixed(2)}
+                      min={minBid}
+                      step="0.01"
+                      required
+                    />
+                  </div>
+                  <div className="garden-bidslip-quick" role="group" aria-label="quick amounts">
+                    {suggestedBids.map((amount) => (
+                      <button
+                        key={amount}
+                        type="button"
+                        aria-pressed={parseFloat(bidAmount) === amount}
+                        onClick={() => { setBidAmount(amount.toFixed(2)); setError(''); }}
+                      >
+                        ${amount}
+                      </button>
+                    ))}
+                  </div>
+
+                  {error && <p className="garden-note" role="alert">{error}</p>}
+
+                  <button type="submit" disabled={isLoading} className="receipt-action-btn garden-cta">
+                    {isLoading
+                      ? 'placing it…'
+                      : parseFloat(bidAmount) >= minBid
+                        ? `bid $${parseFloat(bidAmount).toFixed(2)}`
+                        : 'place my bid'}
+                  </button>
+                  <p className="garden-bidslip-fine">
+                    if you win, the card on file is charged when bidding closes. all sales are final.
+                  </p>
+                  <button type="button" onClick={onClose} className="garden-bidslip-cancel">never mind</button>
+                </form>
+              ) : (
               <div className="receipt-strip-content py-4 space-y-3">
                 {/* Ticket header */}
                 <div className="text-center space-y-1">
@@ -264,6 +326,7 @@ export default function BidModal({ isOpen, onClose, item, onSubmitBid, bidError,
                   </button>
                 </form>
               </div>
+              )}
             </motion.div>
           </div>
         </>

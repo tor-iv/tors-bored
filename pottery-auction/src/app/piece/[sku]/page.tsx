@@ -5,6 +5,7 @@ import { items, auctions, bids } from '@/db/schema';
 import { eq, desc } from 'drizzle-orm';
 import Y2KPieceDetail from '@/components/theme/y2k/Y2KPieceDetail';
 import ReceiptPieceDetail from '@/components/theme/receipt/ReceiptPieceDetail';
+import GardenPieceDetail from '@/components/theme/garden/GardenPieceDetail';
 
 interface Props {
   params: Promise<{ sku: string }>;
@@ -59,6 +60,23 @@ export default async function PiecePage({ params }: Props) {
   if (theme === 'y2k') {
     const itemWithAuction = { ...item, auction };
     return <Y2KPieceDetail item={itemWithAuction} bids={bidRows} sku={sku} />;
+  }
+
+  if (theme === 'garden') {
+    return (
+      <GardenPieceDetail
+        item={item}
+        auction={auction}
+        bids={bidRows}
+        sku={sku}
+        isSold={isSold}
+        isReserved={isReserved}
+        isAuction={isAuction}
+        isBuyNow={isBuyNow}
+        auctionActive={auctionActive}
+        reserveMet={reserveMet}
+      />
+    );
   }
 
   return (
