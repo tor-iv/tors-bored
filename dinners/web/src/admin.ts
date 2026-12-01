@@ -1,3 +1,4 @@
+import './play.js';
 import { fmtDate, esc, api, plural, $ } from './art.js';
 import { THEMES } from './themes.js';
 import type { AdminDinner } from './types.js';

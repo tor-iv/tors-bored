@@ -8,5 +8,5 @@
     "sourceMap": false,
     "skipLibCheck": true
   },
-  "files": ["taste-game.ts"]
+  "files": ["doodles.ts", "taste-game.ts"]
 }

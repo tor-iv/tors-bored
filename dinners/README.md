@@ -10,6 +10,7 @@ This lives in `dinners/` and is separate from the pottery app. Run commands from
 ## Run locally
 
 ```sh
+# Needs Rust 1.95+ (rustup update) and Node 20+ for the TypeScript build.
 (cd web && npm install && npm run build)    # TS -> public/js
 cargo run --release -- seed                 # optional: 3 sample dinners
 ADMIN_PASSWORD=choose-one cargo run --release

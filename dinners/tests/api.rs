@@ -84,3 +84,21 @@ async fn full_flow() {
     t.call("POST", "/api/admin/logout", None, &[]).await;
     assert_eq!(t.call("GET", "/api/admin/me", None, &[]).await.1["admin"], false);
 }
+
+#[tokio::test]
+async fn calendar_file() {
+    let mut t = T::new();
+    t.call("POST", "/api/admin/login", Some(json!({"password": "test-pw"})), &[]).await;
+    let (_, d) = t.call("POST", "/api/admin/dinners", Some(json!({"date": "2099-03-04T19:30", "title": "Pi Night", "theme": "pi day", "capacity": 4})), &[]).await;
+    let (_, r) = t.call("POST", "/api/reservations", Some(json!({"dinner_id": d["id"], "name": "A", "email": "a@x.com"})), &[]).await;
+    let (id, tok) = (r["reservation"]["id"].as_i64().unwrap(), r["reservation"]["token"].as_str().unwrap().to_string());
+    let req = Request::builder().uri(format!("/api/reservations/{id}/calendar.ics?t={tok}")).body(Body::empty()).unwrap();
+    let res = t.app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    assert!(res.headers()["content-type"].to_str().unwrap().starts_with("text/calendar"));
+    let body = String::from_utf8(res.into_body().collect().await.unwrap().to_bytes().to_vec()).unwrap();
+    assert!(body.contains("DTSTART:20990304T193000") && body.contains("DTEND:20990304T223000"), "{body}");
+    assert!(body.contains("SUMMARY:Pi Night at tor's"));
+    let bad = Request::builder().uri(format!("/api/reservations/{id}/calendar.ics?t=nope")).body(Body::empty()).unwrap();
+    assert_eq!(t.app.clone().oneshot(bad).await.unwrap().status(), StatusCode::NOT_FOUND);
+}

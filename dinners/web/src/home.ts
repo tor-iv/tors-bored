@@ -1,14 +1,17 @@
-import { miniPlate, underline, fmtDate, esc, api, plural, $ } from './art.js';
+import './play.js';
+import { stool, underline, fmtDate, esc, api, plural, $ } from './art.js';
 import { mountRules } from './themes.js';
+import { mountHeroDoodles } from './table-doodles.js';
 import type { Dinner } from './types.js';
 
 mountRules();
+mountHeroDoodles($('.hero'));
 $('#ul').innerHTML = underline;
 const board = $('#board');
 
 function card(d: Dinner): string {
   const { day, time } = fmtDate(d.date);
-  const plates = Array.from({ length: Math.min(d.capacity, 24) }, (_, k) => miniPlate(k < d.seats_taken, d.id * 31 + k)).join('');
+  const plates = Array.from({ length: Math.min(d.capacity, 24) }, (_, k) => stool(k < d.seats_taken, d.id * 31 + k)).join('');
   const full = d.seats_left === 0;
   const low = d.seats_left <= 3;
   const note = full ? 'all booked up, sorry!' : low ? `only ${plural(d.seats_left, 'seat')} left!` : `${d.seats_left} of ${d.capacity} seats open`;

@@ -5,8 +5,12 @@
 //!   GET  /api/dinners/{id}/taste      admin: raw answers + computed table summary
 //!   POST /api/dinners/{id}/menu-brief admin: asks Claude for a menu brief
 //!
-//! The menu brief needs ANTHROPIC_API_KEY. Without it the endpoint still
-//! returns the computed summary (allergies, diets, counts) and says so.
+//! The menu brief calls an LLM. Providers, picked by MENU_BRIEF_PROVIDER
+//! (`deepseek`, `anthropic`, or unset = auto):
+//!   - DeepSeek (OpenAI-compatible): DEEPSEEK_API_KEY, model MENU_BRIEF_DEEPSEEK_MODEL (default deepseek-chat)
+//!   - Anthropic: ANTHROPIC_API_KEY, model MENU_BRIEF_MODEL (default claude-opus-5-5)
+//! Auto tries DeepSeek first when its key is set, then falls back to Anthropic.
+//! With no key at all, the endpoint still returns the computed summary.
 //! Allergies and diets are always computed here in code, never left to the model.
 
 use std::collections::BTreeMap;
@@ -28,6 +32,7 @@ use crate::AppState;
 const SCHEMA: &str = include_str!("menu_brief_schema.json");
 const SYSTEM_PROMPT: &str = include_str!("menu_brief_prompt.txt");
 const DEFAULT_MODEL: &str = "claude-opus-5-5";
+const DEFAULT_DEEPSEEK_MODEL: &str = "deepseek-chat";
 
 type ApiResult = Result<Json<Value>, Response>;
 
@@ -265,9 +270,12 @@ async fn dinner_taste(State(state): State<AppState>, jar: CookieJar, Path(id): P
 
 // ---------- menu brief (Claude Messages API over HTTP) ----------
 
-/// Builds the Messages API request body. Public so it can be unit tested.
-pub fn brief_request(t: &Table, model: &str) -> Value {
-    let schema: Value = serde_json::from_str(SCHEMA).expect("menu_brief_schema.json is valid JSON");
+fn brief_schema() -> Value {
+    serde_json::from_str(SCHEMA).expect("menu_brief_schema.json is valid JSON")
+}
+
+/// The table as the JSON the model reads.
+fn brief_input(t: &Table) -> String {
     let input = json!({
         "dinner": {
             "title": t.dinner.title,
@@ -280,6 +288,12 @@ pub fn brief_request(t: &Table, model: &str) -> Value {
         "summary": summarize(&t.guests),
         "guests": t.guests,
     });
+    format!("Here is the table for this dinner as JSON:\n\n{}", serde_json::to_string_pretty(&input).unwrap_or_default())
+}
+
+/// Builds the Anthropic Messages API request body. Public so it can be unit tested.
+pub fn brief_request(t: &Table, model: &str) -> Value {
+    let schema = brief_schema();
     json!({
         "model": model,
         "max_tokens": 16000,
@@ -289,9 +303,70 @@ pub fn brief_request(t: &Table, model: &str) -> Value {
         "output_config": { "effort": "medium", "format": { "type": "json_schema", "schema": schema } },
         "messages": [{
             "role": "user",
-            "content": format!("Here is the table for this dinner as JSON:\n\n{}", serde_json::to_string_pretty(&input).unwrap_or_default()),
+            "content": brief_input(t),
         }],
     })
+}
+
+/// Builds the DeepSeek (OpenAI-compatible) chat request. DeepSeek's JSON mode
+/// doesn't enforce a schema, so the schema goes in the prompt and the reply is
+/// checked in `check_brief`.
+pub fn deepseek_request(t: &Table, model: &str) -> Value {
+    let system = format!(
+        "{SYSTEM_PROMPT}\nReply with a single json object that matches this JSON Schema exactly (all required keys, no extra keys):\n{}",
+        serde_json::to_string(&brief_schema()).unwrap_or_default()
+    );
+    json!({
+        "model": model,
+        "max_tokens": 8000,
+        "response_format": { "type": "json_object" },
+        "messages": [
+            { "role": "system", "content": system },
+            { "role": "user", "content": brief_input(t) },
+        ],
+    })
+}
+
+/// Minimal shape check for providers without schema enforcement.
+fn check_brief(brief: &Value) -> Result<(), String> {
+    let schema = brief_schema();
+    for key in schema["required"].as_array().into_iter().flatten().filter_map(|k| k.as_str()) {
+        if brief.get(key).is_none() {
+            return Err(format!("brief is missing \"{key}\""));
+        }
+    }
+    if !brief["courses"].is_array() || !brief["mustAvoid"].is_array() {
+        return Err("brief courses/mustAvoid are not lists".into());
+    }
+    Ok(())
+}
+
+async fn call_deepseek(body: &Value, api_key: &str) -> Result<Value, Response> {
+    let res = reqwest::Client::new()
+        .post("https://api.deepseek.com/chat/completions")
+        .bearer_auth(api_key)
+        .timeout(std::time::Duration::from_secs(300))
+        .json(body)
+        .send()
+        .await
+        .map_err(|e| err(StatusCode::BAD_GATEWAY, format!("Could not reach DeepSeek: {e}")))?;
+    let status = res.status();
+    let v: Value = res.json().await.map_err(|e| err(StatusCode::BAD_GATEWAY, format!("Bad response from DeepSeek: {e}")))?;
+    if status.as_u16() == 429 {
+        return Err(err(StatusCode::TOO_MANY_REQUESTS, "DeepSeek is rate limited, try again in a minute"));
+    }
+    if !status.is_success() {
+        let msg = v["error"]["message"].as_str().unwrap_or("unknown error");
+        return Err(err(StatusCode::BAD_GATEWAY, format!("DeepSeek API error ({status}): {msg}")));
+    }
+    let choice = &v["choices"][0];
+    if choice["finish_reason"] == "length" {
+        return Err(err(StatusCode::BAD_GATEWAY, "Menu brief was cut off"));
+    }
+    let text = choice["message"]["content"].as_str().unwrap_or("");
+    let brief: Value = serde_json::from_str(text).map_err(|e| err(StatusCode::BAD_GATEWAY, format!("Brief was not valid JSON: {e}")))?;
+    check_brief(&brief).map_err(|e| err(StatusCode::BAD_GATEWAY, e))?;
+    Ok(json!({ "brief": brief, "model": v["model"], "provider": "deepseek" }))
 }
 
 async fn call_claude(body: &Value, api_key: &str) -> Result<Value, Response> {
@@ -329,7 +404,7 @@ async fn call_claude(body: &Value, api_key: &str) -> Result<Value, Response> {
         .filter_map(|b| b["text"].as_str())
         .collect();
     let brief: Value = serde_json::from_str(&text).map_err(|e| err(StatusCode::BAD_GATEWAY, format!("Brief was not valid JSON: {e}")))?;
-    Ok(json!({ "brief": brief, "model": v["model"] }))
+    Ok(json!({ "brief": brief, "model": v["model"], "provider": "anthropic" }))
 }
 
 async fn menu_brief(State(state): State<AppState>, jar: CookieJar, Path(id): Path<i64>) -> ApiResult {
@@ -343,11 +418,34 @@ async fn menu_brief(State(state): State<AppState>, jar: CookieJar, Path(id): Pat
         return Err(err(StatusCode::BAD_REQUEST, "No taste answers yet for this dinner"));
     }
     let summary = summarize(&table.guests);
-    let Ok(key) = std::env::var("ANTHROPIC_API_KEY") else {
-        return Ok(Json(json!({ "summary": summary, "brief": null, "note": "ANTHROPIC_API_KEY is not set, so only the computed summary is shown." })));
+    let env = |k: &str| std::env::var(k).ok().filter(|v| !v.trim().is_empty());
+    let deepseek_key = env("DEEPSEEK_API_KEY");
+    let anthropic_key = env("ANTHROPIC_API_KEY");
+    let provider = env("MENU_BRIEF_PROVIDER").unwrap_or_default().to_lowercase();
+    let (try_deepseek, try_anthropic) = match provider.as_str() {
+        "deepseek" => (deepseek_key.as_deref(), None),
+        "anthropic" => (None, anthropic_key.as_deref()),
+        _ => (deepseek_key.as_deref(), anthropic_key.as_deref()),
     };
-    let model = std::env::var("MENU_BRIEF_MODEL").unwrap_or_else(|_| DEFAULT_MODEL.into());
-    let mut out = call_claude(&brief_request(&table, &model), &key).await?;
+    if try_deepseek.is_none() && try_anthropic.is_none() {
+        return Ok(Json(json!({ "summary": summary, "brief": null, "note": "No LLM key is set (DEEPSEEK_API_KEY or ANTHROPIC_API_KEY), so only the computed summary is shown." })));
+    }
+    let mut first_error = None;
+    let mut out = None;
+    if let Some(key) = try_deepseek {
+        let model = env("MENU_BRIEF_DEEPSEEK_MODEL").unwrap_or_else(|| DEFAULT_DEEPSEEK_MODEL.into());
+        match call_deepseek(&deepseek_request(&table, &model), key).await {
+            Ok(v) => out = Some(v),
+            Err(e) => first_error = Some(e),
+        }
+    }
+    if out.is_none() {
+        if let Some(key) = try_anthropic {
+            let model = env("MENU_BRIEF_MODEL").unwrap_or_else(|| DEFAULT_MODEL.into());
+            out = Some(call_claude(&brief_request(&table, &model), key).await?);
+        }
+    }
+    let Some(mut out) = out else { return Err(first_error.unwrap_or_else(|| internal("no provider ran"))) };
     out["summary"] = summary;
     let conn = state.db.get().map_err(internal)?;
     conn.execute("INSERT INTO menu_briefs (dinner_id, brief) VALUES (?1, ?2)", params![id, out.to_string()]).map_err(internal)?;
