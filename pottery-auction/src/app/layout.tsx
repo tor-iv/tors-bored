@@ -50,15 +50,6 @@ export default async function RootLayout({
   return (
     <html lang="en" data-theme={theme}>
       <body className={`${inter.variable} ${ibmPlexMono.variable} ${specialElite.variable} ${permanentMarker.variable} ${vt323.variable} ${spaceMono.variable} antialiased`}>
-        {theme === 'garden' && (
-          // Roughens big type like ink on paper (same filter as the dinners site).
-          <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
-            <filter id="inked" x="-5%" y="-5%" width="110%" height="110%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n" />
-              <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G" />
-            </filter>
-          </svg>
-        )}
         <QueryProvider>
           <ThemeProvider initialTheme={theme}>
             {/* Receipt + garden print their nav inside the paper (ReceiptChrome) */}
