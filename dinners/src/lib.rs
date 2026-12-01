@@ -22,6 +22,7 @@ pub struct AppState {
 }
 
 const LOGIN_MAX_FAILURES: u32 = 10;
+const LOGIN_GLOBAL_MAX_FAILURES: u32 = 100;
 const LOGIN_WINDOW: std::time::Duration = std::time::Duration::from_secs(10 * 60);
 
 impl AppState {
@@ -46,6 +47,14 @@ async fn login(State(state): State<AppState>, headers: axum::http::HeaderMap, ja
         // One lock for check + update, so parallel guesses can't slip past the cap.
         let mut map = state.login_failures.lock().unwrap_or_else(|p| p.into_inner());
         map.retain(|_, (_, start)| start.elapsed() < LOGIN_WINDOW);
+        // Backstop against IP rotation: a high global cap (the password is long and random,
+        // so this only needs to stop a flood, not a determined guesser).
+        let total: u32 = map.values().map(|(n, _)| *n).sum();
+        // Strict for everyone (even a correct password) so the 429 can't act as an oracle;
+        // a multi-IP flood can lock the admin out for one window, which is acceptable here.
+        if total >= LOGIN_GLOBAL_MAX_FAILURES || map.len() >= 10_000 {
+            return Err(AppError(axum::http::StatusCode::TOO_MANY_REQUESTS, "Too many attempts. Try again in a few minutes.".into()));
+        }
         let entry = map.entry(ip.clone()).or_insert((0, std::time::Instant::now()));
         if entry.0 >= LOGIN_MAX_FAILURES {
             return Err(AppError(axum::http::StatusCode::TOO_MANY_REQUESTS, "Too many attempts. Try again in a few minutes.".into()));
