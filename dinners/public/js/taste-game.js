@@ -106,7 +106,7 @@
       padding:28px 20px 22px;max-width:560px;margin:0 auto;box-sizing:border-box;position:relative}
   .tg *{box-sizing:border-box}
   .tg::before{content:"";position:absolute;top:-12px;left:50%;width:120px;height:26px;transform:translateX(-50%) rotate(-3deg);
-      background:repeating-linear-gradient(45deg,rgba(231,154,169,.6) 0 8px,rgba(255,251,236,.7) 8px 16px);border-radius:2px}
+      background:var(--tape-pink,repeating-linear-gradient(45deg,rgba(242,163,179,.55) 0 8px,rgba(255,255,255,.35) 8px 16px)) center/100% 100% no-repeat;mix-blend-mode:multiply}
   .tg h2{font-family:var(--g-display);font-weight:400;filter:url(#tg-inked);font-size:2rem;margin:.1em 0 .25em;line-height:1.08;letter-spacing:-.01em;color:var(--g-ink)}
   .tg h2.tg-script{font-family:var(--script,"Nothing You Could Do"),cursive;color:var(--wine,#9b2226);font-size:2.4rem;line-height:1.15;text-align:center;letter-spacing:0}
   .tg h2.tg-h-ico{display:flex;align-items:center;gap:8px}
@@ -154,11 +154,14 @@
   .tg .tg-safe{background:var(--g-card);border:2px dashed var(--g-poppy);border-radius:14px 6px 16px 8px;padding:10px 12px;margin-bottom:6px}
   .tg .tg-place{display:block;width:100%;max-width:420px;margin:0 auto}
   .tg .tg-tent{background:var(--g-card);border:2px solid var(--g-ink);border-radius:6px;box-shadow:3px 3px 0 var(--g-ink);padding:12px 14px;margin:6px auto 4px;max-width:440px;transform:rotate(-1deg);position:relative;font-size:.98rem}
-  .tg .tg-tent::after{content:"";position:absolute;top:-10px;right:18px;width:70px;height:20px;background:rgba(231,154,169,.6);transform:rotate(6deg)}
+  .tg .tg-tent::after{content:"";position:absolute;top:-10px;right:18px;width:70px;height:20px;background:var(--tape-butter,rgba(248,220,122,.6)) center/100% 100% no-repeat;mix-blend-mode:multiply;transform:rotate(6deg)}
   .tg .tg-tent dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px}
   .tg .tg-tent dt{color:var(--g-soft);font-family:var(--g-hand);font-size:1.08rem}
   .tg .tg-tent dd{margin:0}
   .tg .tg-err{color:var(--g-poppy)}
+  .tg .tg-platter{margin:4px auto 0;line-height:0;transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
+  .tg .tg-platter svg{width:100%;height:100%;overflow:visible}
+  .tg .tg-platter:hover{transform:rotate(-4deg)}
   .tg .tg-table{display:flex;align-items:flex-end;justify-content:center;gap:4px}
   .tg .tg-table .tg-big{margin:6px 0 0}
   .tg .tg-stool{transform-origin:50% 100%;animation:tg-bob 2.6s ease-in-out infinite}
@@ -212,10 +215,22 @@
         span.innerHTML = doodle(id, size);
         return span;
     }
+    /** A pottery plate (oat well) with a doodle served on it. */
+    function platter(id, size = 150, seed = 1) {
+        const box = el("div", { class: "tg-platter", style: `width:${size}px;height:${size}px` });
+        box.innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true">${potteryPlate(60, 60, 56, seed, false)}${id ? `<svg x="28" y="26" width="64" height="64" viewBox="0 0 48 48">${doodleInner(id)}</svg>` : ""}</svg>`;
+        return box;
+    }
+    /** Full glazed place setting: plate plus ceramic fork and knife. */
+    function setting(size = 230, seed = 2) {
+        const box = el("div", { class: "tg-platter", style: `width:${size}px;height:${Math.round(size * 0.62)}px` });
+        box.innerHTML = `<svg viewBox="0 0 200 124" aria-hidden="true">${potteryPlate(100, 62, 46, seed, true)}${potteryCutlery(100, 62, 46, seed)}</svg>`;
+        return box;
+    }
     const spiceIcons = (lvl, size = 44) => el("span", { class: "tg-ico-row" }, SPICE[lvl].icons.map((i) => ico(i, size)));
     /** Ingredient card you can fling: right = love, left = nope. Taps still use the buttons. */
     function swipeCard(item, vote) {
-        const card = el("div", { class: "tg-swipe", role: "group", "aria-label": item.name }, el("div", { class: "tg-big" }, ico(item.emoji, 110)), el("div", { class: "tg-name" }, item.name), el("span", { class: "tg-stamp love" }, "love!"), el("span", { class: "tg-stamp nope" }, "nope"));
+        const card = el("div", { class: "tg-swipe", role: "group", "aria-label": item.name }, platter(item.emoji, 160, item.name.length * 7 + 5), el("div", { class: "tg-name" }, item.name), el("span", { class: "tg-stamp love" }, "love!"), el("span", { class: "tg-stamp nope" }, "nope"));
         let x0 = 0, dx = 0, dragging = false;
         const paint = () => {
             card.style.transform = `translateX(${dx}px) rotate(${dx / 14}deg)`;
@@ -306,19 +321,17 @@
       <defs><filter id="tg-wob"><feTurbulence baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>
       <g fill="none" style="stroke:${TG_INK}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#tg-wob)">
         <ellipse cx="210" cy="150" rx="128" ry="22" fill="#d7e6b8" stroke="none"/>
-        <circle cx="210" cy="132" r="80" fill="#9b6b3c"/>
-        <circle cx="210" cy="132" r="72" fill="#4e7457" stroke="none"/>
-        <circle cx="210" cy="132" r="54" fill="#5d8566" stroke="none" opacity=".7"/>
-        <path d="M100 70 v42 M92 70 v26 q8 10 16 0 v-26 M100 112 v95"/>
-        <path d="M322 70 q14 30 0 62 v75"/>
-        <path d="M352 40 h30 l-4 44 q-11 12 -22 0 z" fill="#a8c47a" fill-opacity=".45"/><path d="M367 88 v30 M355 120 h24"/>
-        <path d="M60 220 l20 -24 h98 l20 24 z" fill="#efb43f" fill-opacity=".35"/>
+        <path d="M352 40 h30 l-4 44 q-11 12 -22 0 z" fill="#f6b9c4" fill-opacity=".5"/><path d="M367 88 v30 M355 120 h24"/>
         <path d="M40 60 c6 -10 16 -10 18 0 M30 70 c4 -4 8 -4 10 0" stroke="#8fae6b"/>
       </g>
+      ${potteryPlate(210, 132, 82, name.length + 7, true)}
+      ${potteryCutlery(210, 132, 82, name.length + 7)}
+      <circle cx="210" cy="128" r="34" fill="#fffdf6" stroke="#1f1c17" stroke-width="1.6" opacity=".95"/>
+      <path d="M52 236 l20 -24 h98 l20 24 z" fill="#f8dc7a" stroke="#1f1c17" stroke-width="2.2" stroke-linejoin="round"/>
       ${center ? `<circle cx="210" cy="132" r="40" style="fill:${TG_CARD}"/><svg x="170" y="92" width="80" height="80" viewBox="0 0 48 48">${doodleInner(center)}</svg>` : ""}
       ${spice ? `<svg x="350" y="48" width="34" height="34" viewBox="0 0 48 48">${doodleInner(spice)}</svg>` : ""}
       ${dessert ? `<svg x="276" y="180" width="54" height="54" viewBox="0 0 48 48">${doodleInner(dessert)}</svg>` : ""}
-      <text x="129" y="214" text-anchor="middle" font-family="var(--hand, Mansalva), cursive" font-weight="400" font-size="22" style="fill:${TG_INK}">${esc(name).slice(0, 14)}</text>
+      <text x="121" y="230" text-anchor="middle" font-family="var(--hand, Mansalva), cursive" font-weight="400" font-size="22" style="fill:${TG_INK}">${esc(name).slice(0, 14)}</text>
     </svg>`;
         return wrap.firstElementChild;
     }
@@ -348,7 +361,7 @@
         }
         const screens = {
             intro() {
-                frame(el("div", { class: "tg-table" }, ico("stool", 58, "tg-ico tg-stool"), el("div", { class: "tg-big" }, ico("plate", 110)), ico("stool", 58, "tg-ico tg-stool r")), isPlusOne() ? el("h2", {}, `Pass the phone to ${guest()}!`) : el("h2", { class: "tg-script" }, `you're in, ${guest()}!`), el("p", {}, `Now the fun part: a few quick rounds, about a minute. Your answers help tor cook up the menu${o.theme ? ` for “${o.theme}”` : ""}. No wrong answers, except lying about allergies.`), el("button", { class: "tg-go", onclick: next }, "Let's play"));
+                frame(el("div", { class: "tg-table" }, ico("stool", 58, "tg-ico tg-stool"), setting(220, 3 + guestIdx), ico("stool", 58, "tg-ico tg-stool r")), isPlusOne() ? el("h2", {}, `Pass the phone to ${guest()}!`) : el("h2", { class: "tg-script" }, `you're in, ${guest()}!`), el("p", {}, `Now the fun part: a few quick rounds, about a minute. Your answers help tor cook up the menu${o.theme ? ` for “${o.theme}”` : ""}. No wrong answers, except lying about allergies.`), el("button", { class: "tg-go", onclick: next }, "Let's play"));
             },
             vibe() {
                 frame(el("h2", {}, "Pick your dinner spirit animal"), el("p", {}, "Who's sitting in your chair tonight?"), el("div", { class: "tg-grid" }, VIBES.map((v) => el("button", { class: "tg-card" + (a.vibe === v.id ? " on" : ""), onclick: () => { a.vibe = v.id; next(); } }, ico(v.emoji, 52), el("b", {}, v.title), el("small", {}, v.blurb)))));
@@ -474,7 +487,7 @@
                 throw new Error(`HTTP ${res.status}`);
         }
         function done() {
-            box.replaceChildren(el("div", { class: "tg-step" }, el("div", { class: "tg-big" }, ico("party", 110)), el("div", { class: "tg-stools", "aria-hidden": "true" }, o.guestNames.map((_, i) => {
+            box.replaceChildren(el("div", { class: "tg-step" }, platter("party", 150, 9), el("div", { class: "tg-stools", "aria-hidden": "true" }, o.guestNames.map((_, i) => {
                 const st = ico("stool", 46, "tg-ico tg-stool hop");
                 st.style.animationDelay = `${i * 0.12}s`;
                 return st;
