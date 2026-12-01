@@ -17,6 +17,13 @@ on:
     branches:
       - main
 
+# Queue deploys instead of racing them: two overlapping runs on the shared box
+# fight over container names (run 46654542607 failed that way). Never cancel a
+# run mid-deploy; a newer push just waits its turn.
+concurrency:
+  group: deploy-fieldhouse-tors
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest

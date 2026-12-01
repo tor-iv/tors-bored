@@ -19,7 +19,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 WORKDIR /app
 COPY --from=build /src/target/release/tors-bored /app/dinners
 COPY public /app/public
-ENV HOST=0.0.0.0 PORT=3000 PUBLIC_DIR=/app/public DB_FILE=/app/data/dinners.db TZ=America/New_York
+# DB_FILE keeps the name the live box volume already uses.
+ENV HOST=0.0.0.0 PORT=3000 PUBLIC_DIR=/app/public DB_FILE=/app/data/tors-bored.db TZ=America/New_York COOKIE_SECURE=1
 USER app
 EXPOSE 3000
 CMD ["/app/dinners"]
