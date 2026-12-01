@@ -21,12 +21,13 @@ export function flower(x: number, y: number, size: number, seed: number): string
   const petals = Array.from({ length: n }, (_, i) => {
     const a = (i / n) * Math.PI * 2 + r() * 0.3;
     const px = x + Math.cos(a) * size * 0.55, py = y + Math.sin(a) * size * 0.55;
-    return `<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${(size * 0.32).toFixed(1)}" ry="${(size * 0.2).toFixed(1)}" transform="rotate(${((a * 180) / Math.PI).toFixed(0)} ${px.toFixed(1)} ${py.toFixed(1)})" fill="${accent ? '#e0592f' : '#fffbec'}"/>`;
+    return `<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${(size * 0.32).toFixed(1)}" ry="${(size * 0.2).toFixed(1)}" transform="rotate(${((a * 180) / Math.PI).toFixed(0)} ${px.toFixed(1)} ${py.toFixed(1)})" fill="${accent ? POPPY : CREME}"/>`;
   }).join('');
-  return `<g stroke-width="1.5"><path d="M${x} ${y + size * 0.4} Q${x - size * 0.4} ${y + size * 1.3} ${x - size * 0.1} ${y + size * 2}"/><path d="M${x - size * 0.25} ${y + size * 1.3} q-${size * 0.6} -${size * 0.1} -${size * 0.7} -${size * 0.5} q${size * 0.5} -${size * 0.1} ${size * 0.7} ${size * 0.5}z" fill="#4e7457" fill-opacity=".35"/>${petals}<circle cx="${x}" cy="${y}" r="${(size * 0.2).toFixed(1)}" fill="${accent ? '#1f1c17' : '#e0592f'}"/></g>`;
+  return `<g stroke-width="1.5"><path d="M${x} ${y + size * 0.4} Q${x - size * 0.4} ${y + size * 1.3} ${x - size * 0.1} ${y + size * 2}"/><path d="M${x - size * 0.25} ${y + size * 1.3} q-${size * 0.6} -${size * 0.1} -${size * 0.7} -${size * 0.5} q${size * 0.5} -${size * 0.1} ${size * 0.7} ${size * 0.5}z" fill="${SAGE}"/>${petals}<circle cx="${x}" cy="${y}" r="${(size * 0.2).toFixed(1)}" fill="${accent ? INK : POPPY}"/></g>`;
 }
 
-const INK = '#1f1c17', GLAZE = '#9dbf9a', GLAZE_DEEP = '#4e7457', RIM = '#c39463', CLAY = '#a8754a', POPPY = '#e0592f', CREME = '#fffbec', OAT = '#efe3c8';
+// Flat palette (matches styles.css): ink line art, forest glaze, brown rim, gold cutlery, vermilion accent.
+const INK = '#1f1c17', GLAZE = '#4e7457', RIM = '#9b6b3c', GOLD = '#efe3c8', POPPY = '#e0592f', CREME = '#fffdf7', SAGE = '#cfe3c1', BLUSH = '#f7d774'
 
 /** An organic, slightly lopsided closed shape (handmade, not compass-drawn). */
 function blob(cx: number, cy: number, rx: number, ry: number, rand: () => number, lumpiness = 0.06): string {
@@ -55,13 +56,12 @@ function speckles(cx: number, cy: number, rx: number, ry: number, n: number, ran
 }
 
 /**
- * A place setting that looks like handmade pottery: a lopsided stoneware plate with a raw toasted
- * clay rim, green glaze that stops short and pools darker in the middle, speckles; chunky ceramic
- * fork, spoon and butter knife in oat glaze; a little hand-thrown cup of red; a flower.
+ * A place setting in flat colour: an organic stoneware plate (brown rim, forest glaze),
+ * oat-glazed ceramic fork, knife and spoon, a cup of red and a flower.
  * filled=false draws an empty dashed spot.
  */
 export function placeSetting(seed = 1, { filled = true } = {}): string {
-  const r = rng(seed + 3), id = `pg${seed}${Math.floor(r() * 1e6)}`;
+  const r = rng(seed + 3);
   if (!filled) {
     const dash = 'stroke-dasharray="5 6"';
     return `<svg viewBox="0 0 200 150" aria-hidden="true" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" ${dash}>
@@ -70,42 +70,27 @@ export function placeSetting(seed = 1, { filled = true } = {}): string {
       <path d="M182 118 L182 82 M182 66 m-6 0 a6 9 0 1 0 12 0 a6 9 0 1 0 -12 0"/><path d="M150 14 L170 14 L168 42 L152 42 Z"/>
     </svg>`;
   }
-  const plateOuter = blob(100, 84, 47, 44, r, 0.07);
-  const glaze = blob(99 + (r() - 0.5) * 3, 82 + (r() - 0.5) * 3, 38, 35, r, 0.11);
-  const well = blob(100, 83, 24, 22, r, 0.12);
-  return `<svg viewBox="0 0 200 150" aria-hidden="true" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <defs>
-      <radialGradient id="${id}g" cx="50%" cy="48%" r="55%">
-        <stop offset="0" stop-color="${GLAZE_DEEP}" stop-opacity=".85"/><stop offset=".45" stop-color="${GLAZE}"/><stop offset="1" stop-color="#b9d3b2"/>
-      </radialGradient>
-      <radialGradient id="${id}r" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="${RIM}"/><stop offset="1" stop-color="${CLAY}"/></radialGradient>
-    </defs>
-    <ellipse cx="102" cy="${88 + r()}" rx="48" ry="44" fill="${INK}" opacity=".08" stroke="none"/>
-    <path d="${plateOuter}" fill="url(#${id}r)"/>
-    ${speckles(100, 84, 44, 41, 26, r, '#5a3c22')}
-    <path d="${glaze}" fill="url(#${id}g)" stroke="${GLAZE_DEEP}" stroke-width=".9" stroke-opacity=".5"/>
-    <path d="${well}" stroke="${GLAZE_DEEP}" stroke-width="1.1" opacity=".45"/>
-    ${speckles(99, 82, 34, 31, 22, r, '#2f4a35')}
-    <path d="M78 68 q8 -10 20 -10" stroke="${CREME}" stroke-width="3" opacity=".55"/>
-    <path d="M${150 + r() * 2} 95 l2 3" stroke="${CREME}" stroke-width="2" opacity=".4"/>
-
-    <!-- ceramic fork -->
-    <path d="M30 50 Q29 44 31 43 L32.5 62 M36 49 Q36 43 37 43 L37.5 62 M43 50 Q44 44 42 43 L41.5 62
-             M28.5 58 Q28 70 34 73 L33 118 Q36 122 39 118 L39 73 Q46 70 45 58 Z" fill="${OAT}"/>
-    ${speckles(36, 95, 2.5, 20, 6, r)}
-    <!-- ceramic butter knife -->
-    <path d="M160 48 Q173 58 170 84 Q168 88 164 87 L163 118 Q166 123 169 118 L169 88" fill="${OAT}"/>
-    <path d="M160 48 Q158 70 163 87" />
-    ${speckles(166, 72, 3, 12, 5, r)}
-    <!-- ceramic spoon -->
-    <path d="M182 120 Q178 100 181 84 Q186 84 184 100 Z" fill="${OAT}"/>
-    <path d="${blob(182, 70, 7, 11, r, 0.08)}" fill="${OAT}"/>
-    <path d="${blob(182, 69, 4, 7, r, 0.1)}" stroke-width="1" opacity=".5"/>
-    <!-- hand-thrown cup with red -->
-    <path d="M149 12 Q160 9 171 12 Q170 30 168 40 Q160 44 152 40 Q150 30 149 12 Z" fill="${OAT}"/>
-    <path d="M150.5 20 Q160 23 169.5 20 Q169 30 167.5 38 Q160 41 152.5 38 Q151 30 150.5 20 Z" fill="${POPPY}" stroke="none" opacity=".85"/>
-    <path d="M149 12 Q160 16 171 12"/>
-    ${speckles(160, 30, 9, 10, 6, r)}
+  // Flat colours only: an organic oval plate (brown rim, forest glaze), gold cutlery, a cup of red.
+  const plateOuter = blob(100, 82, 48, 42, r, 0.05);
+  const glaze = blob(100, 82, 39, 33, r, 0.05);
+  return `<svg viewBox="0 0 200 150" aria-hidden="true" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 40 L52 38 L54 124 L20 126 Z" fill="${BLUSH}"/>
+    <path d="M23 44 L49 42.5 L50.5 120 L24.5 121.5 Z" stroke-width="1.1" stroke-dasharray="3 3"/>
+    <path d="${plateOuter}" fill="${RIM}"/>
+    <path d="${glaze}" fill="${GLAZE}" stroke="none"/>
+    <path d="${blob(100, 82, 22, 19, r, 0.04)}" stroke="${SAGE}" stroke-width="1.6"/>
+    <path d="M74 66 q6 -6 14 -8 M126 98 q-5 5 -12 7" stroke="${SAGE}" stroke-width="1.6"/>
+    <path d="M29 44 L29 61 Q29 70 34 72.5 L34 118 Q36 122 38 118 L38 72.5 Q43 70 43 61 L43 44 L40.2 44 L40.2 58 L37.4 58 L37.4 44 L34.6 44 L34.6 58 L31.8 58 L31.8 44 Z" fill="${GOLD}"/>
+    <path d="M163 44 Q178 56 172.5 86 L171.5 118 Q168 122 164.5 118 L164 86 Q162 64 163 44 Z" fill="${GOLD}"/>
+    <ellipse cx="186" cy="62" rx="7.5" ry="10.5" fill="${GOLD}"/>
+    <ellipse cx="186" cy="61" rx="4" ry="6.5" stroke-width="1.1"/>
+    <path d="M166 50 Q173 62 170 82" stroke-width="1.1"/>
+    <path d="M184.6 72.4 L184.2 118 Q186 121.5 187.8 118 L187.4 72.4" fill="${GOLD}"/>
+    <path d="M150 12 L170 12 L167 42 L153 42 Z" fill="${CREME}"/>
+    <path d="M151.4 24 L168.6 24 L167 42 L153 42 Z" fill="${POPPY}"/>
+    <path d="M150 12 L170 12 L167 42 L153 42 Z"/>
+    <path d="M151.4 24 Q160 27 168.6 24" stroke-width="1.2"/>
+    <path d="M154 30 l1 8" stroke="${CREME}" stroke-width="1.6"/>
     ${flower(18, 18, 11, seed)}
   </svg>`;
 }
@@ -114,7 +99,7 @@ export function placeSetting(seed = 1, { filled = true } = {}): string {
 export function miniPlate(taken: boolean, seed = 1): string {
   const r = rng(seed);
   return taken
-    ? `<svg viewBox="0 0 24 24" aria-hidden="true" stroke="#1f1c17" stroke-width="1.3"><path d="${wobblyCircle(12, 12, 9.5, r)}" fill="#c39463"/><path d="${wobblyCircle(12, 12, 6.5, r)}" fill="#9dbf9a"/></svg>`
+    ? `<svg viewBox="0 0 24 24" aria-hidden="true" stroke="${INK}" stroke-width="1.3"><path d="${wobblyCircle(12, 12, 9.5, r)}" fill="${RIM}"/><path d="${wobblyCircle(12, 12, 6.5, r)}" fill="${GLAZE}" stroke="none"/></svg>`
     : `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="${wobblyCircle(12, 12, 9.5, r)}"/><path d="${wobblyCircle(12, 12, 6.5, r)}"/></svg>`;
 }
 
@@ -124,13 +109,13 @@ export function miniPlate(taken: boolean, seed = 1): string {
  */
 export function stool(taken: boolean, seed = 1): string {
   const r = rng(seed + 7), j = () => (r() - 0.5) * 1.4;
-  const red = '#d23b2a', fill = taken ? red : 'none', ink = taken ? '#1f1c17' : 'currentColor';
+  const red = POPPY, fill = taken ? red : 'none', ink = taken ? INK : 'currentColor';
   return `<svg class="stool${taken ? ' taken' : ''}" viewBox="0 0 40 44" aria-hidden="true" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M${8 + j()} 14 L${4 + j()} 40 M${32 + j()} 14 L${36 + j()} 40 M${14 + j()} 15 L${12 + j()} 41 M${26 + j()} 15 L${28 + j()} 41" stroke="${taken ? '#a3281c' : ink}" stroke-width="${taken ? 3.2 : 1.6}"/>
-    <path d="M${7 + j()} 29 Q20 ${33 + j()} ${33 + j()} 29" stroke="${taken ? '#a3281c' : ink}" stroke-width="${taken ? 2.6 : 1.4}"/>
+    <path d="M${8 + j()} 14 L${4 + j()} 40 M${32 + j()} 14 L${36 + j()} 40 M${14 + j()} 15 L${12 + j()} 41 M${26 + j()} 15 L${28 + j()} 41" stroke="${taken ? '#1e1a16' : ink}" stroke-width="${taken ? 3.2 : 1.6}"/>
+    <path d="M${7 + j()} 29 Q20 ${33 + j()} ${33 + j()} 29" stroke="${taken ? '#1e1a16' : ink}" stroke-width="${taken ? 2.6 : 1.4}"/>
     <path d="M5 9 Q5 4 20 4 Q35 4 35 9 L34 13 Q34 17 20 17 Q6 17 6 13 Z" fill="${fill}"/>
     <path d="M5 9 Q20 14 35 9"/>
-    ${taken ? '<path d="M12 7.5 q6 -2 12 -1" stroke="#fffbec" stroke-width="1.4" opacity=".7"/><ellipse cx="20" cy="10.5" rx="3.6" ry="1.4" fill="#1f1c17" stroke="none" opacity=".55"/>' : '<ellipse cx="20" cy="10.5" rx="3.6" ry="1.4"/>'}
+    ${taken ? '<ellipse cx="20" cy="10.5" rx="3.6" ry="1.4" fill="${INK}" stroke="none"/>' : '<ellipse cx="20" cy="10.5" rx="3.6" ry="1.4"/>'}
   </svg>`;
 }
 
