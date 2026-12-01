@@ -17,13 +17,19 @@ pub struct AppState {
     pub db: db::Pool,
     pub admin_password: Option<String>,
     pub secure_cookies: bool,
+    /// Failed admin logins in the current window: (count, window start). Global,
+    /// not per-IP: there is one admin and one password.
+    pub login_failures: std::sync::Arc<std::sync::Mutex<(u32, std::time::Instant)>>,
 }
+
+const LOGIN_MAX_FAILURES: u32 = 10;
+const LOGIN_WINDOW: std::time::Duration = std::time::Duration::from_secs(10 * 60);
 
 impl AppState {
     pub fn new(db_path: &str, admin_password: Option<String>, secure_cookies: bool) -> Result<Self, Box<dyn std::error::Error>> {
         let db = db::open(db_path)?;
         taste::migrate(&*db.get()?)?;
-        Ok(Self { db, admin_password, secure_cookies })
+        Ok(Self { db, admin_password, secure_cookies, login_failures: std::sync::Arc::new(std::sync::Mutex::new((0, std::time::Instant::now()))) })
     }
 }
 
@@ -31,11 +37,21 @@ impl AppState {
 struct Login { password: Option<String> }
 
 async fn login(State(state): State<AppState>, jar: CookieJar, Json(b): Json<Login>) -> AppResult<(CookieJar, Json<Value>)> {
+    {
+        let mut f = state.login_failures.lock().unwrap_or_else(|p| p.into_inner());
+        if f.1.elapsed() > LOGIN_WINDOW { *f = (0, std::time::Instant::now()); }
+        if f.0 >= LOGIN_MAX_FAILURES {
+            return Err(AppError(axum::http::StatusCode::TOO_MANY_REQUESTS, "Too many attempts. Try again in a few minutes.".into()));
+        }
+    }
     let ok = match (&state.admin_password, &b.password) {
         (Some(expected), Some(given)) if !expected.is_empty() => auth::ct_eq(expected, given),
         _ => false,
     };
-    if !ok { return Err(unauthorized("Wrong password")); }
+    if !ok {
+        state.login_failures.lock().unwrap_or_else(|p| p.into_inner()).0 += 1;
+        return Err(unauthorized("Wrong password"));
+    }
     let token = auth::new_session(&state)?;
     Ok((jar.add(auth::session_cookie(token, state.secure_cookies)), Json(json!({ "ok": true }))))
 }

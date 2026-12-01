@@ -1,5 +1,5 @@
 # Dinners site: Rust binary + static public/ (compiled JS is committed, so no Node here).
-FROM rust:1.91-slim-bookworm AS build
+FROM rust:1.96-slim-bookworm AS build
 # cmake: aws-lc-sys (rustls crypto) falls back to it on some targets.
 RUN apt-get update && apt-get install -y --no-install-recommends cmake && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
