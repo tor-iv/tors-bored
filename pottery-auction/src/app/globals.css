@@ -110,9 +110,12 @@
   --bg-well:         #f6f0dc;   /* creme paper */
   --ink:             #1f1c17;
   --ink-muted:       #625c4b;
-  --accent:          #4e7457;   /* tor's green plate glaze */
-  --accent-hover:    #3a5a43;
-  --accent-light:    #d7e6b8;
+  --accent:          #1f1c17;   /* actions read in ink; glaze is a small highlight only */
+  --accent-hover:    #9b2226;
+  --accent-light:    #fbeab0;
+  --butter:          #f8dc7a;   /* buttons, like the dinners site */
+  --pink:            #f6b9c4;
+  --sky-soft:        #bfdbe6;
   --border:          #cfc5a3;
   --error:           #9b2226;   /* wine red script */
   --success:         #4e7457;
@@ -1108,7 +1111,7 @@ html {
   z-index: 2;
   transform: translateX(-50%) rotate(-3deg);
   mix-blend-mode: normal;
-  background: repeating-linear-gradient(45deg, rgba(168,196,122,.6) 0 8px, rgba(230,240,214,.75) 8px 16px);
+  background: repeating-linear-gradient(45deg, rgba(246,185,196,.6) 0 8px, rgba(255,240,243,.75) 8px 16px);
   box-shadow: 0 1px 2px rgba(0,0,0,.08);
 }
 @media (max-width: 560px) {
@@ -1210,7 +1213,7 @@ html {
 }
 [data-theme="garden"] .receipt-nav-link:hover,
 [data-theme="garden"] .receipt-nav-signin:hover { transform: rotate(0); color: var(--wine); background: var(--bg); }
-[data-theme="garden"] .receipt-nav-link--active { background: var(--mint); color: var(--ink); }
+[data-theme="garden"] .receipt-nav-link--active { background: var(--pink); color: var(--ink); }
 [data-theme="garden"] .receipt-nav-link--muted { color: var(--ink-muted); font-size: 16px; }
 
 /* ── Section headings ────────────────────────────────────────────────────── */
@@ -1230,7 +1233,7 @@ html {
   font-family: var(--hand);
   font-size: 18px;
   letter-spacing: 0;
-  color: var(--glaze);
+  color: var(--ink-muted);
 }
 
 /* ── Line items, leaders, dividers ───────────────────────────────────────── */
@@ -1258,7 +1261,7 @@ html {
   height: 14px;
   transform: translateX(-50%) rotate(3deg);
   mix-blend-mode: normal;
-  background: repeating-linear-gradient(-45deg, rgba(231,154,169,.55) 0 6px, rgba(255,255,255,.45) 6px 12px);
+  background: repeating-linear-gradient(90deg, rgba(248,220,122,.6) 0 5px, rgba(255,255,255,.45) 5px 10px);
 }
 [data-theme="garden"] .receipt-polaroid-caption { font-family: var(--script); font-size: 15px; }
 
@@ -1292,7 +1295,7 @@ html {
   letter-spacing: 0;
   text-transform: lowercase;
   color: var(--ink);
-  background: var(--leaf);
+  background: var(--butter);
   border: 2.5px solid var(--ink);
   border-radius: var(--wobbly);
   padding: 9px 20px 11px;
@@ -1303,7 +1306,7 @@ html {
 [data-theme="garden"] button.font-mono::after { content: none; }
 [data-theme="garden"] .receipt-action-btn:hover,
 [data-theme="garden"] button.font-mono:hover {
-  background: var(--leaf);
+  background: var(--butter);
   color: var(--ink);
   transform: translate(-1px, -1px) rotate(-1deg);
   box-shadow: 4px 6px 0 var(--ink);
@@ -1314,7 +1317,7 @@ html {
 /* secondary / ghost / danger variants of <Button> */
 [data-theme="garden"] button.font-mono.text-\[var\(--ink-muted\)\] { background: var(--bg); }
 [data-theme="garden"] button.font-mono.text-\[var\(--error\)\] { background: var(--bg); color: var(--wine); border-color: var(--wine); box-shadow: 3px 4px 0 var(--wine); }
-[data-theme="garden"] button.font-mono.px-0 { background: none; border: 0; box-shadow: none; padding: 4px 0; color: var(--glaze); }
+[data-theme="garden"] button.font-mono.px-0 { background: none; border: 0; box-shadow: none; padding: 4px 0; color: var(--ink); text-decoration: underline wavy var(--pink); text-underline-offset: 4px; }
 
 [data-theme="garden"] .receipt-view-item-link {
   font-family: var(--hand);
@@ -1322,9 +1325,9 @@ html {
   font-weight: 400;
   letter-spacing: 0;
   text-transform: lowercase;
-  color: var(--glaze);
+  color: var(--ink);
   border-bottom: 0;
-  text-decoration: underline wavy color-mix(in srgb, var(--leaf) 80%, transparent);
+  text-decoration: underline wavy var(--pink);
   text-underline-offset: 4px;
 }
 [data-theme="garden"] .receipt-view-item-link:hover { color: var(--wine); }

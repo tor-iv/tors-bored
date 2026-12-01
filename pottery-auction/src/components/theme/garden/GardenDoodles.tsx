@@ -6,6 +6,8 @@ const INK = '#1f1c17';
 const GLAZE = '#4e7457';
 const RIM = '#9b6b3c';
 const POPPY = '#e0592f';
+const BUTTER = '#f8dc7a';
+const PINK = '#f6b9c4';
 
 type DoodleProps = { className?: string; style?: CSSProperties };
 
@@ -41,7 +43,7 @@ export function VaseDoodle(p: DoodleProps) {
 export function BowlsDoodle(p: DoodleProps) {
   return (
     <svg viewBox="0 0 110 80" {...base} {...p}>
-      <path d="M14 46 q42 34 82 0 z" fill={GLAZE} fillOpacity={0.35} />
+      <path d="M14 46 q42 34 82 0 z" fill={PINK} />
       <path d="M12 46 q44 -6 86 0" stroke={RIM} strokeWidth={3} />
       <path d="M42 70 h26" />
       <path d="M24 30 q32 26 62 -2 z" fill="#fffbec" />
@@ -55,7 +57,7 @@ export function BowlsDoodle(p: DoodleProps) {
 export function MugDoodle(p: DoodleProps) {
   return (
     <svg viewBox="0 0 90 90" {...base} {...p}>
-      <path d="M18 30 l46 0 l-4 50 q-19 6 -38 0 z" fill={GLAZE} fillOpacity={0.3} />
+      <path d="M18 30 l46 0 l-4 50 q-19 6 -38 0 z" fill={BUTTER} />
       <path d="M17 30 q24 -5 48 0" stroke={RIM} strokeWidth={3} />
       <path d="M63 40 q20 0 18 16 q-2 14 -20 12" />
       <path d="M34 22 q-6 -7 0 -13 q5 -5 0 -10 M46 22 q-5 -6 0 -11" strokeWidth={1.6} />
