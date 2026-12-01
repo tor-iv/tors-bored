@@ -122,7 +122,6 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
   // Garden scrapbook look: creme paper, olive ink, leaf-green washes, wobbly
   // hand-drawn borders. Uses the site's self-hosted fonts and color tokens
   // from public/styles.css, with fallbacks so the game still works alone.
-  const PAPER = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .4 0 0 0 0 .42 0 0 0 0 .25 0 0 0 .08 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>');
   const CSS = `
   .tg{--g-paper:var(--paper,#fbf6e9);--g-card:var(--card,#fffdf6);--g-ink:var(--ink,#1f1c17);--g-soft:var(--ink-soft,#6a6450);
       --g-olive:var(--glaze,var(--olive,#4e7457));--g-olive-deep:var(--olive-deep,#3b5a43);--g-rim:var(--glaze-rim,#9b6b3c);--g-leaf:var(--leaf,#a8c47a);--g-mint:var(--mint,#d7e6b8);
@@ -131,46 +130,46 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
       --g-display:var(--display,"Mansalva"),"Comic Sans MS",cursive;--g-hand:var(--hand,"Mansalva"),"Segoe Print",cursive;--g-body:var(--body,"Shantell Sans"),system-ui,sans-serif;
       --g-wob:255px 18px 225px 18px/18px 225px 18px 255px;
       font-family:var(--g-body);font-variation-settings:"INFM" 35;font-size:1.02rem;line-height:1.45;color:var(--g-ink);
-      background:url('${PAPER}'),radial-gradient(circle at 10% 6%,rgba(215,230,184,.7),transparent 32%),radial-gradient(circle at 94% 90%,rgba(231,154,169,.28),transparent 32%),radial-gradient(circle at 88% 10%,rgba(246,211,122,.3),transparent 28%),radial-gradient(circle at 6% 94%,rgba(156,195,207,.25),transparent 30%),var(--g-card);
-      border:2.5px solid var(--g-ink);border-radius:var(--g-wob);box-shadow:5px 6px 0 rgba(31,28,23,.18);
+      background:var(--g-card);
+      border:1.5px solid var(--g-ink);border-radius:8px;box-shadow:6px 6px 0 var(--linen,#ebe1cf);
       padding:28px 20px 22px;max-width:560px;margin:0 auto;box-sizing:border-box;position:relative}
   .tg *{box-sizing:border-box}
   .tg::before{content:"";position:absolute;top:-12px;left:50%;width:120px;height:26px;transform:translateX(-50%) rotate(-3deg);
-      background:var(--tape-pink,repeating-linear-gradient(45deg,rgba(242,163,179,.55) 0 8px,rgba(255,255,255,.35) 8px 16px)) center/100% 100% no-repeat;mix-blend-mode:multiply}
-  .tg h2{font-family:var(--g-display);font-weight:400;filter:url(#tg-inked);font-size:2rem;margin:.1em 0 .25em;line-height:1.08;letter-spacing:-.01em;color:var(--g-ink)}
-  .tg h2.tg-script{font-family:var(--script,"Nothing You Could Do"),cursive;color:var(--wine,#9b2226);font-size:2.4rem;line-height:1.15;text-align:center;letter-spacing:0}
+      background:var(--blush,#ecc9bd);clip-path:polygon(0 8%,3% 0,97% 4%,100% 0,98% 30%,100% 55%,97% 78%,100% 100%,4% 96%,0 100%,2% 70%,0 45%,3% 22%)}
+  .tg h2{font-family:var(--g-display);font-weight:400;font-size:2rem;margin:.1em 0 .25em;line-height:1.08;letter-spacing:-.01em;color:var(--g-ink)}
+  .tg h2.tg-script{font-family:var(--script,"Nothing You Could Do"),cursive;color:var(--wine,#8c1d24);font-size:2.4rem;line-height:1.15;text-align:center;letter-spacing:0}
   .tg h2.tg-h-ico{display:flex;align-items:center;gap:8px}
-  .tg h2 .tg-hl{background:linear-gradient(transparent 58%,rgba(246,211,122,.7) 58% 90%,transparent 90%)}
+  .tg h2 .tg-hl{box-shadow:inset 0 -.32em 0 var(--blush,#ecc9bd)}
   .tg p{margin:.2em 0 .8em;color:var(--g-soft)}
   .tg .tg-ico{display:inline-flex;line-height:0;flex:none}
   .tg .tg-ico-row{display:inline-flex;gap:2px;justify-content:center}
   .tg .tg-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--g-hand);font-size:1.15rem;color:var(--g-soft);margin-bottom:4px;gap:8px}
   .tg .tg-bar{height:11px;border:2px solid var(--g-ink);border-radius:20px 6px 18px 8px;overflow:hidden;margin-bottom:16px;background:var(--g-card)}
-  .tg .tg-bar>i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--g-blossom) 0 6px,#f3c4cc 6px 12px);transition:width .35s}
+  .tg .tg-bar>i{display:block;height:100%;background:var(--wine,#8c1d24);transition:width .35s}
   .tg .tg-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
   .tg button{font:inherit;color:inherit;cursor:pointer}
   .tg .tg-card{background:var(--g-card);border:2px solid var(--g-ink);border-radius:var(--g-wob);padding:12px 14px 14px;text-align:left;box-shadow:3px 3px 0 var(--g-ink);transition:transform .15s,background .15s}
   .tg .tg-grid .tg-card:nth-child(odd){transform:rotate(-1.5deg)}
   .tg .tg-grid .tg-card:nth-child(even){transform:rotate(1.2deg)}
-  .tg .tg-card:hover{transform:rotate(0) translateY(-3px)!important;background:#fdf3cf}
-  .tg .tg-card.on{background:var(--g-butter)}
+  .tg .tg-card:hover{transform:rotate(0) translateY(-3px)!important;background:var(--linen,#ebe1cf)}
+  .tg .tg-card.on{background:var(--blush,#ecc9bd)}
   .tg .tg-card b{display:block;margin:.2em 0 .1em;font-family:var(--g-hand);font-weight:400;font-size:1.35rem;line-height:1.05}
   .tg .tg-card small{color:var(--g-soft);font-size:.92rem;line-height:1.3;display:block}
   .tg .tg-big{display:flex;align-items:center;justify-content:center;margin:6px auto 0;width:150px;height:150px;border-radius:50%;
-      background:radial-gradient(circle,var(--g-card) 0 66%,var(--g-ink) 67% 68.5%,var(--g-mint) 69.5% 100%);border:2px solid var(--g-ink)}
+      background:var(--g-card);border:2px solid var(--g-ink);box-shadow:0 0 0 10px var(--sage,#b9c9b0),0 0 0 12px var(--g-ink)}
   .tg .tg-name{text-align:center;font-family:var(--g-display);font-size:1.7rem;margin:8px 0 12px;color:var(--g-ink)}
   .tg .tg-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .tg .tg-pill{font-family:var(--g-hand);font-size:1.15rem;border:2px solid var(--g-ink);background:var(--g-card);border-radius:20px 8px 22px 10px;padding:5px 14px;transform:rotate(-.6deg)}
   .tg .tg-pill:nth-child(even){transform:rotate(.8deg)}
   .tg .tg-pill-ico{display:inline-flex;align-items:center;gap:6px;padding:3px 14px 3px 6px}
-  .tg .tg-pill.on{background:var(--g-pink)}
+  .tg .tg-pill.on{background:var(--blush,#ecc9bd)}
   .tg .tg-vote{flex:1;min-width:0;padding:10px 8px;border-radius:var(--g-wob);border:2px solid var(--g-ink);background:var(--g-card);font-family:var(--g-hand);font-weight:400;font-size:1.2rem;white-space:nowrap;box-shadow:3px 3px 0 var(--g-ink);display:inline-flex;align-items:center;justify-content:center;gap:4px}
   .tg .tg-vote:active,.tg .tg-go:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--g-ink)}
-  .tg .tg-vote.nope:hover{background:#f6d6c8}.tg .tg-vote.meh:hover{background:#f3e7c4}.tg .tg-vote.love:hover{background:var(--g-pink)}
-  .tg .tg-go{display:block;width:100%;margin-top:20px;padding:12px;border:2.5px solid var(--g-ink);border-radius:var(--g-wob);background:var(--g-butter);color:var(--g-ink);
+  .tg .tg-vote.nope:hover{background:var(--linen,#ebe1cf)}.tg .tg-vote.meh:hover{background:var(--sage,#b9c9b0)}.tg .tg-vote.love:hover{background:var(--blush,#ecc9bd)}
+  .tg .tg-go{display:block;width:100%;margin-top:20px;padding:12px;border:2.5px solid var(--g-ink);border-radius:var(--g-wob);background:var(--wine,#8c1d24);color:var(--g-card);
       font-family:var(--g-hand);font-weight:400;font-size:1.55rem;box-shadow:4px 4px 0 var(--g-ink)}
-  .tg .tg-go:hover{background:var(--g-pink)}
-  .tg .tg-go:disabled{opacity:.5;cursor:default}
+  .tg .tg-go:hover{background:var(--glaze,#3f6a4c)}
+  .tg .tg-go:disabled{background:var(--linen,#ebe1cf);color:var(--g-soft);cursor:default}
   .tg .tg-skip{background:none;border:0;color:var(--g-soft);font-family:var(--g-hand);font-size:1.1rem;text-decoration:underline wavy var(--g-sage);margin-top:10px;display:block;margin-inline:auto}
   .tg input[type=range]{width:100%;accent-color:var(--g-poppy)}
   .tg input[type=text]{width:100%;padding:10px 4px;border:0;border-bottom:2px dashed var(--g-ink);background:transparent;color:inherit;font-family:var(--g-hand);font-size:1.35rem;outline:none}
@@ -184,7 +183,7 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
   .tg .tg-safe{background:var(--g-card);border:2px dashed var(--g-poppy);border-radius:14px 6px 16px 8px;padding:10px 12px;margin-bottom:6px}
   .tg .tg-place{display:block;width:100%;max-width:420px;margin:0 auto}
   .tg .tg-tent{background:var(--g-card);border:2px solid var(--g-ink);border-radius:6px;box-shadow:3px 3px 0 var(--g-ink);padding:12px 14px;margin:6px auto 4px;max-width:440px;transform:rotate(-1deg);position:relative;font-size:.98rem}
-  .tg .tg-tent::after{content:"";position:absolute;top:-10px;right:18px;width:70px;height:20px;background:var(--tape-butter,rgba(248,220,122,.6)) center/100% 100% no-repeat;mix-blend-mode:multiply;transform:rotate(6deg)}
+  .tg .tg-tent::after{content:"";position:absolute;top:-10px;right:18px;width:70px;height:20px;background:var(--sage,#b9c9b0);clip-path:polygon(0 8%,3% 0,97% 4%,100% 0,98% 30%,100% 55%,97% 78%,100% 100%,4% 96%,0 100%,2% 70%,0 45%,3% 22%);transform:rotate(6deg)}
   .tg .tg-tent dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px}
   .tg .tg-tent dt{color:var(--g-soft);font-family:var(--g-hand);font-size:1.08rem}
   .tg .tg-tent dd{margin:0}
@@ -216,7 +215,7 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
   .tg .tg-swipe.drag{cursor:grabbing;transition:none}
   .tg .tg-swipe.fling{transition:transform .2s ease-in,opacity .2s;opacity:0}
   .tg .tg-stamp{position:absolute;top:18px;font-family:var(--g-script,var(--script,"Nothing You Could Do")),cursive;font-size:2rem;padding:0 10px;border:2.5px solid currentColor;border-radius:12px 4px 14px 6px;pointer-events:none}
-  .tg .tg-stamp.love{left:6px;color:var(--g-wine,var(--wine,#9b2226));rotate:-14deg;opacity:var(--love,0)}
+  .tg .tg-stamp.love{left:6px;color:var(--wine,#8c1d24);rotate:-14deg;opacity:var(--love,0)}
   .tg .tg-stamp.nope{right:6px;color:var(--g-poppy);rotate:12deg;opacity:var(--nope,0)}
   .tg .tg-hint{text-align:center;font-family:var(--g-hand);font-size:1rem;margin:0 0 8px}
   @keyframes tg-pop{0%{transform:rotate(-2deg) scale(.9);opacity:0}100%{transform:none;opacity:1}}
@@ -346,16 +345,15 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
     const wrap = document.createElement("div");
     const esc = (t: string) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as Record<string, string>)[c]);
     wrap.innerHTML = `<svg class="tg-place" viewBox="0 0 420 250" role="img" aria-label="Place setting for ${esc(name)}" xmlns="${ns}">
-      <defs><filter id="tg-wob"><feTurbulence baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>
-      <g fill="none" style="stroke:${TG_INK}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#tg-wob)">
-        <ellipse cx="210" cy="150" rx="128" ry="22" fill="#d7e6b8" stroke="none"/>
-        <path d="M352 40 h30 l-4 44 q-11 12 -22 0 z" fill="#f6b9c4" fill-opacity=".5"/><path d="M367 88 v30 M355 120 h24"/>
-        <path d="M40 60 c6 -10 16 -10 18 0 M30 70 c4 -4 8 -4 10 0" stroke="#8fae6b"/>
+      <g fill="none" style="stroke:${TG_INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="210" cy="150" rx="128" ry="22" fill="#b9c9b0" stroke="none"/>
+        <path d="M352 40 h30 l-4 44 q-11 12 -22 0 z" fill="#d9502d"/><path d="M367 88 v30 M355 120 h24"/>
+        <path d="M40 60 c6 -10 16 -10 18 0 M30 70 c4 -4 8 -4 10 0" stroke="#3f6a4c"/>
       </g>
       ${potteryPlate(210, 132, 82, name.length + 7, true)}
       ${potteryCutlery(210, 132, 82, name.length + 7)}
-      <circle cx="210" cy="128" r="34" fill="#fffdf6" stroke="#1f1c17" stroke-width="1.6" opacity=".95"/>
-      <path d="M52 236 l20 -24 h98 l20 24 z" fill="#f8dc7a" stroke="#1f1c17" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="210" cy="128" r="34" fill="#fcf8f0" stroke="#1e1a16" stroke-width="1.6"/>
+      <path d="M52 236 l20 -24 h98 l20 24 z" fill="#ecc9bd" stroke="#1e1a16" stroke-width="2" stroke-linejoin="round"/>
       ${center ? `<circle cx="210" cy="132" r="40" style="fill:${TG_CARD}"/><svg x="170" y="92" width="80" height="80" viewBox="0 0 48 48">${doodleInner(center)}</svg>` : ""}
       ${spice ? `<svg x="350" y="48" width="34" height="34" viewBox="0 0 48 48">${doodleInner(spice)}</svg>` : ""}
       ${dessert ? `<svg x="276" y="180" width="54" height="54" viewBox="0 0 48 48">${doodleInner(dessert)}</svg>` : ""}

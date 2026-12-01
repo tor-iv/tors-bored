@@ -4,12 +4,12 @@
 // sheet: black line, solid red-orange or glaze-green fill). Replaces every emoji in the game.
 // Palette matches the site tokens in public/styles.css. Add a doodle by adding an entry to DOODLES.
 // CSS variables so doodles follow the site light/dark theme; used in style="" (attributes cannot take var()).
-const TG_INK = "var(--ink, #1f1c17)";
-const TG_CARD = "var(--card, #fffbec)";
+const TG_INK = "var(--ink, #1e1a16)";
+const TG_CARD = "var(--card, #fcf8f0)";
 // Mostly unfilled line work. Only two fills are used, one per icon at most:
 // poppy (tor's doodle-sheet accent) and a pastel leaf green. The dark plate
 // glaze is kept for plates only, as a highlight. Other entries stay as hints of what color the thing is, unfilled.
-const W = { red: "#e0592f", sage: "#a8c47a", plum: "", sky: "", sun: "", tan: "", pink: "", brown: "#9b6b3c", olive: "#4e7457" };
+const W = { red: "#d9502d", sage: "#b9c9b0", plum: "", sky: "", sun: "", tan: "", pink: "", brown: "#8a5a30", olive: "#3f6a4c" };
 const FILLED = new Set([W.red, W.sage]);
 // d is SVG markup (paths/circles) drawn with the ink stroke.
 const DOODLES = {
@@ -53,7 +53,7 @@ const DOODLES = {
     cherries: { wash: W.red, d: `<circle cx="14" cy="34" r="7"/><circle cx="32" cy="36" r="7"/><path d="M14 27c2-10 8-16 16-20M32 29c-2-8-2-16-2-22"/><path d="M30 7c4 0 8 2 10 6-4 1-8-1-10-6z"/>` },
     pie: { wash: W.tan, d: `<path d="M6 28c0 8 8 12 18 12s18-4 18-12"/><path d="M6 28c2-8 10-12 18-12s16 4 18 12c-4 3-32 3-36 0z"/><path d="M14 22l6 6M22 20l6 8M30 21l5 6"/>` },
     pear: { wash: W.sage, d: `<path d="M24 12c-4 0-6 4-6 9-4 3-8 7-8 13 0 6 6 10 14 10s14-4 14-10c0-6-4-10-8-13 0-5-2-9-6-9z"/><path d="M24 12V5M24 8c3-3 7-3 10-1-3 3-7 3-10 1z"/>` },
-    tomato: { wash: W.red, d: `<path d="M8 26c0-9 7-14 16-14s16 5 16 14-7 16-16 16S8 35 8 26z"/><path d="M24 12l-3-5M24 12c-4-2-8-2-10 0 3 2 7 2 10 0 4-2 8-2 10 0-3 2-7 2-10 0z"/><path d="M14 24c1 6 4 10 8 12" opacity=".5"/>` },
+    tomato: { wash: W.red, d: `<path d="M8 26c0-9 7-14 16-14s16 5 16 14-7 16-16 16S8 35 8 26z"/><path d="M24 12l-3-5M24 12c-4-2-8-2-10 0 3 2 7 2 10 0 4-2 8-2 10 0-3 2-7 2-10 0z"/><path d="M14 24c1 6 4 10 8 12"/>` },
     carrot: { wash: W.red, d: `<path d="M32 14L6 42c4 0 26-12 30-20 2-4-1-8-4-8z"/><path d="M14 30l4 2M20 24l4 2M26 20l3 2"/><path d="M32 14c2-5 6-8 10-8-1 4-4 7-8 9M34 16c4-1 8 0 10 3-4 1-8 0-10-3"/>` },
     drumstick: { wash: W.tan, d: `<path d="M30 6c8 0 12 6 12 12 0 8-8 12-14 12l-10 8c1 3-1 6-4 6-1-2-2-3-4-4 0-3 3-5 6-4l8-10c0-6 0-20 6-20z"/>` },
     dumpling: { wash: W.tan, d: `<path d="M6 32c0-10 8-18 18-18s18 8 18 18c-4 4-32 4-36 0z"/><path d="M12 22c1 2 2 4 2 6M18 17c1 3 2 6 1 9M24 15v10M30 17c-1 3-2 6-1 9M36 22c-1 2-2 4-2 6"/>` },
@@ -65,13 +65,13 @@ const DOODLES = {
     egg: { wash: W.sun, d: `<path d="M8 26c-2-8 6-14 12-12 4-6 14-6 18 0 6 2 6 10 2 14 2 6-4 12-12 10-6 4-16 2-18-4-4-2-4-6-2-8z" style="fill:${TG_CARD}"/><circle cx="24" cy="26" r="7" fill="${W.sun}"/>` },
     bagel: { wash: W.tan, d: `<ellipse cx="24" cy="26" rx="18" ry="14"/><ellipse cx="24" cy="26" rx="6" ry="4"/><path d="M14 18h.1M30 16h.1M36 26h.1M18 34h.1M30 36h.1" stroke-width="3"/>` },
     burrito: { wash: W.tan, d: `<path d="M10 36L30 8c5-3 12 3 9 9L18 42c-4 3-11-2-8-6z"/><path d="M30 8c-2 5 4 10 9 9"/><path d="M16 30l6 4M20 24l6 4M24 18l6 4"/>` },
-    avocado: { wash: W.sage, d: `<path d="M24 6c-6 0-8 8-10 14-4 4-6 8-6 12 0 7 7 12 16 12s16-5 16-12c0-4-2-8-6-12-2-6-4-14-10-14z"/><circle cx="24" cy="31" r="7" fill="${W.brown}" fill-opacity=".5"/>` },
-    lemon: { wash: W.sun, d: `<path d="M6 26c4-10 12-14 18-14s14 4 18 14c-4 10-12 14-18 14S10 36 6 26z"/><path d="M6 26H3M42 26h3"/><path d="M16 22c2-2 5-3 8-3" opacity=".6"/>` },
+    avocado: { wash: W.sage, d: `<path d="M24 6c-6 0-8 8-10 14-4 4-6 8-6 12 0 7 7 12 16 12s16-5 16-12c0-4-2-8-6-12-2-6-4-14-10-14z"/><circle cx="24" cy="31" r="7" fill="${W.brown}"/>` },
+    lemon: { wash: W.sun, d: `<path d="M6 26c4-10 12-14 18-14s14 4 18 14c-4 10-12 14-18 14S10 36 6 26z"/><path d="M6 26H3M42 26h3"/><path d="M16 22c2-2 5-3 8-3"/>` },
     chocolate: { wash: W.brown, d: `<path d="M8 12h32v26H8z"/><path d="M8 21h32M8 30h32M19 12v26M29 12v26"/><path d="M30 38l6-6 4 6" style="fill:${TG_CARD}"/>` },
     apple: { wash: W.red, d: `<path d="M24 16c-6-4-16-2-16 10 0 10 8 18 12 18 2 0 3-1 4-1s2 1 4 1c4 0 12-8 12-18 0-12-10-14-16-10z"/><path d="M24 16c0-4 1-8 4-10M26 12c3-4 8-4 10-2-3 3-7 4-10 2z"/>` },
     pizza: { wash: W.sun, d: `<path d="M24 44L6 10c12-6 24-6 36 0z"/><path d="M8 14c10-5 22-5 32 0"/><circle cx="20" cy="20" r="3" stroke="${W.red}"/><circle cx="28" cy="26" r="3" stroke="${W.red}"/><circle cx="23" cy="33" r="2.5" stroke="${W.red}"/>` },
     pot: { wash: W.red, d: `<path d="M8 22h32v12c0 6-6 9-16 9S8 40 8 34z"/><path d="M4 22h40M8 26H4M40 26h4"/><path d="M18 16c-2-3 2-5 0-9M24 16c-2-3 2-5 0-9M30 16c-2-3 2-5 0-9"/>` },
-    skewer: { wash: W.sage, d: `<path d="M6 42L42 6"/><path d="M12 30l6 6-5 3-4-4zM18 22h8v6l-6 4-4-4z" fill="${W.red}" fill-opacity=".35"/><path d="M26 16l6-2 2 6-6 4-4-4z" fill="${W.sage}" fill-opacity=".45"/>` },
+    skewer: { wash: W.sage, d: `<path d="M6 42L42 6"/><path d="M12 30l6 6-5 3-4-4zM18 22h8v6l-6 4-4-4z" fill="#ecc9bd"/><path d="M26 16l6-2 2 6-6 4-4-4z" fill="${W.sage}"/>` },
     sushi: { wash: W.sky, d: `<ellipse cx="24" cy="18" rx="16" ry="8"/><path d="M8 18v12c0 5 32 5 32 0V18"/><ellipse cx="24" cy="18" rx="9" ry="4" style="fill:${TG_CARD}"/><ellipse cx="24" cy="18" rx="4" ry="2" fill="${W.red}"/>` },
     oyster: { wash: W.sky, d: `<path d="M6 26c4-12 32-12 36 0-4 14-32 14-36 0z"/><path d="M10 26c6 4 22 4 28 0"/><circle cx="24" cy="25" r="4" style="fill:${TG_CARD}"/><path d="M12 22c2 1 4 0 6 1M30 23c2-1 4 0 6-1"/>` },
     rainbow: { wash: W.sky, d: `<path d="M4 40C4 26 12 14 24 14s20 12 20 26" stroke="${W.red}" stroke-width="3"/><path d="M10 40c0-11 6-20 14-20s14 9 14 20" stroke="${W.sun}" stroke-width="3"/><path d="M16 40c0-7 3-13 8-13s8 6 8 13" stroke="${W.sage}" stroke-width="3"/><path d="M2 42c4-4 10-2 10 0M36 42c4-4 10-2 10 0"/>` },
@@ -84,7 +84,7 @@ const DOODLES = {
     plant: { wash: W.sage, d: `<path d="M14 30h20l-3 14H17z"/><path d="M24 30V14M24 22c-6 0-10-4-10-10 6 0 10 4 10 10zM24 18c5 0 9-4 9-9-5 0-9 4-9 9zM24 26c4-2 8-2 11 1-4 2-8 2-11-1z"/>` },
     gift: { wash: W.red, d: `<path d="M8 20h32v8H8zM10 28h28v14H10zM24 20v22"/><path d="M24 20c-4-6-12-8-12-3 0 3 6 3 12 3 6 0 12 0 12-3 0-5-8-3-12 3z"/>` },
     heart: { wash: W.pink, d: `<path d="M24 40C12 32 6 26 6 18c0-6 5-10 10-10 4 0 6 2 8 6 2-4 4-6 8-6 5 0 10 4 10 10 0 8-6 14-18 22z"/>` },
-    plate: { wash: W.sage, d: `<circle cx="24" cy="24" r="15" style="fill:#4e7457" stroke="${W.brown}" stroke-width="3"/><circle cx="24" cy="24" r="10" stroke="${W.brown}" opacity=".5"/><path d="M4 10v10c0 2 3 2 3 0M7 10v28M44 10c-4 4-4 12 0 14v14"/>` },
+    plate: { wash: W.sage, d: `<circle cx="24" cy="24" r="15" style="fill:#3f6a4c" stroke="${W.brown}" stroke-width="3"/><circle cx="24" cy="24" r="10" stroke="${W.brown}"/><path d="M4 10v10c0 2 3 2 3 0M7 10v28M44 10c-4 4-4 12 0 14v14"/>` },
     party: { wash: W.sun, d: `<path d="M8 42l8-24 14 14z"/><path d="M12 30l6 6M14 24l8 8"/><path d="M26 10c2-4 6-4 6 0M34 18c4-2 8 0 6 4M36 8l2-2M40 14h3M22 6l1-3" /><circle cx="30" cy="26" r="1.5" fill="${W.red}"/><circle cx="42" cy="28" r="1.5" fill="${W.sky}"/>` },
     cross: { wash: W.red, d: `<path d="M12 12l24 24M36 12L12 36"/>` },
     squiggle: { wash: W.tan, d: `<path d="M6 24c4-8 8-8 12 0s8 8 12 0 8-8 12 0"/>` },
@@ -97,7 +97,7 @@ function doodleInner(id) {
         return "";
     // Fill the first shape (poppy or glaze only) unless it sets its own fill/style.
     const d = !FILLED.has(x.wash) ? x.d : x.d.replace(/^<(path|circle|ellipse)(?![^>]*(?:fill|style)=)/, `<$1 style="fill:${x.wash}"`);
-    return `<g fill="none" style="stroke:${TG_INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" filter="url(#tg-wobble)">${d}</g>`;
+    return `<g fill="none" style="stroke:${TG_INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
 }
 /** Returns an inline SVG for a doodle id (empty string for unknown ids). */
 function doodle(id, size = 44) {
@@ -108,7 +108,7 @@ function doodle(id, size = 44) {
 /** Shared wobble filter; insert once into the page. */
 const TG_WOBBLE_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tg-wobble"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter><filter id="tg-inked"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.2"/></filter></svg>`;
 // ---------- handmade pottery (matches placeSetting() in web/src/art.ts) ----------
-const CLAY = "#c39463", RIM = "#a8754a", GLAZE = "#9dbf9a", GLAZE_DEEP = "#4e7457", GLAZE_PALE = "#b9d3b2", OAT = "#efe3c8";
+const RIM = "#8a5a30", GLAZE = "#3f6a4c", GOLD = "#c79a3e", CREAM = "#fcf8f0";
 function potRng(seed) {
     let s = (seed * 9301 + 49297) % 233280;
     return () => (s = (s * 9301 + 49297) % 233280) / 233280;
@@ -143,30 +143,19 @@ let potCount = 0;
  * `glaze=false` leaves a pale oat well so a doodle can sit on it.
  */
 function potteryPlate(cx, cy, r, seed, glaze = true) {
-    const rand = potRng(seed), id = `tgp${seed}_${potCount++}`;
+    const rand = potRng(seed);
     const k = r / 47;
-    return `<defs>
-      <radialGradient id="${id}g" cx="50%" cy="48%" r="55%"><stop offset="0" stop-color="${GLAZE_DEEP}" stop-opacity=".85"/><stop offset=".45" stop-color="${GLAZE}"/><stop offset="1" stop-color="${GLAZE_PALE}"/></radialGradient>
-      <radialGradient id="${id}o" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="${OAT}"/></radialGradient>
-      <radialGradient id="${id}r" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="${RIM}"/><stop offset="1" stop-color="${CLAY}"/></radialGradient>
-    </defs>
-    <ellipse cx="${cx + 2 * k}" cy="${cy + 4 * k}" rx="${48 * k}" ry="${44 * k}" fill="#1f1c17" opacity=".08"/>
-    <path d="${potBlob(cx, cy, 47 * k, 44 * k, rand, 0.07)}" fill="url(#${id}r)" stroke="#1f1c17" stroke-width="1.8"/>
-    ${potSpeckles(cx, cy, 44 * k, 41 * k, 26, rand, "#5a3c22")}
-    <path d="${potBlob(cx + (rand() - 0.5) * 3 * k, cy - 2 * k, 38 * k, 35 * k, rand, 0.11)}" fill="url(#${id}${glaze ? "g" : "o"})" stroke="${GLAZE_DEEP}" stroke-width=".9" stroke-opacity=".5"/>
-    ${glaze ? `<path d="${potBlob(cx, cy - 1 * k, 24 * k, 22 * k, rand, 0.12)}" fill="none" stroke="${GLAZE_DEEP}" stroke-width="1.1" opacity=".45"/>` : ""}
-    ${potSpeckles(cx - k, cy - 2 * k, 34 * k, 31 * k, glaze ? 22 : 12, rand, glaze ? "#2f4a35" : "#8a6a4a")}
-    <path d="M${cx - 22 * k} ${cy - 16 * k} q${8 * k} ${-10 * k} ${20 * k} ${-10 * k}" fill="none" stroke="#fffdf6" stroke-width="${3 * k}" stroke-linecap="round" opacity=".55"/>`;
+    return `<path d="${potBlob(cx, cy, 47 * k, 43 * k, rand, 0.05)}" fill="${RIM}" stroke="#1e1a16" stroke-width="2"/>
+    <path d="${potBlob(cx, cy, 38 * k, 34 * k, rand, 0.05)}" fill="${glaze ? GLAZE : CREAM}" stroke="${glaze ? "none" : "#1e1a16"}" stroke-width="1.4"/>`;
 }
-/** Chunky oat-glazed ceramic fork (left) and knife (right) for a plate at cx with radius r. */
+/** Gold fork (left) and knife (right) for a plate at cx with radius r. */
 function potteryCutlery(cx, cy, r, seed) {
     const rand = potRng(seed + 11), k = r / 47;
     const fx = cx - 70 * k, kx = cx + 64 * k, top = cy - 34 * k;
-    const sp = (x) => potSpeckles(x, cy + 10 * k, 2.5 * k, 20 * k, 6, rand);
-    return `<g stroke="#1f1c17" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" transform="translate(${fx} ${top}) scale(${k}) translate(-36 -43)">
-      <path d="M30 50 Q29 44 31 43 L32.5 62 M36 49 Q36 43 37 43 L37.5 62 M43 50 Q44 44 42 43 L41.5 62 M28.5 58 Q28 70 34 73 L33 118 Q36 122 39 118 L39 73 Q46 70 45 58 Z" fill="${OAT}"/>
-    </g>${sp(fx)}
-    <g stroke="#1f1c17" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" transform="translate(${kx} ${top}) scale(${k}) translate(-165 -48)">
-      <path d="M160 48 Q173 58 170 84 Q168 88 164 87 L163 118 Q166 123 169 118 L169 88" fill="${OAT}"/><path d="M160 48 Q158 70 163 87" fill="none"/>
-    </g>${sp(kx + 2 * k)}`;
+    return `<g stroke="#1e1a16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" transform="translate(${fx} ${top}) scale(${k}) translate(-36 -43)">
+      <path d="M30 50 Q29 44 31 43 L32.5 62 M36 49 Q36 43 37 43 L37.5 62 M43 50 Q44 44 42 43 L41.5 62 M28.5 58 Q28 70 34 73 L33 118 Q36 122 39 118 L39 73 Q46 70 45 58 Z" fill="${GOLD}"/>
+    </g>
+    <g stroke="#1e1a16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" transform="translate(${kx} ${top}) scale(${k}) translate(-165 -48)">
+      <path d="M160 48 Q173 58 170.5 86 L169.5 118 Q166 123 163.5 118 L163 86 Q158 70 160 48 Z" fill="${GOLD}"/>
+    </g>`;
 }
