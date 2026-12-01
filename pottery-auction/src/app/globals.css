@@ -105,30 +105,33 @@
 }
 
 [data-theme="garden"] {
-  /* Same flat palette as the dinners site: cream paper, black ink line art, and a few
-     single-colour highlights. Burgundy and forest green are near complements at the same
-     depth; vermilion and gold are warm neighbours bridging them to the brown rim; blush and
-     sage are quiet tints of those. No gradients, washes or blends anywhere. */
-  --bg:              #fcf8f0;   /* card stock */
-  --bg-well:         #f5efe3;   /* page cream */
-  --linen:           #ebe1cf;   /* flat offset shadows, quiet surfaces */
-  --ink:             #1e1a16;
-  --ink-muted:       #5c5248;
-  --accent:          #1e1a16;
-  --accent-hover:    #8c1d24;
-  --accent-light:    #ebe1cf;
-  --border:          #cdbfa6;
-  --error:           #8c1d24;
-  --success:         #3f6a4c;
-  --paper-highlight: #fcf8f0;
-  --stamp-blue:      #3f6a4c;
-  --wine:            #8c1d24;   /* burgundy: script and the main button */
-  --glaze:           #3f6a4c;   /* forest plate glaze */
-  --glaze-rim:       #8a5a30;   /* toasted brown rim */
-  --vermilion:       #d9502d;   /* the one doodle accent */
-  --gold:            #c79a3e;
-  --blush:           #ecc9bd;
-  --sage:            #b9c9b0;
+  /* Same palette as the dinners site: cream paper and black ink; butter, pink and mint as
+     the three pastels; tor's green plate glaze with its toasted rim, wine red script and one
+     poppy accent. Every colour is opaque and flat: no gradients, washes, blends or filters. */
+  --bg:              #fffdf7;   /* card */
+  --bg-well:         #fbf6ea;   /* page paper */
+  --linen:           #efe6d2;   /* flat offset shadows */
+  --ink:             #1f1c17;
+  --ink-muted:       #5f584a;
+  --accent:          #1f1c17;
+  --accent-hover:    #9b2226;
+  --accent-light:    #efe6d2;
+  --border:          #d3c7ae;
+  --error:           #9b2226;
+  --success:         #4e7457;
+  --paper-highlight: #fffdf7;
+  --stamp-blue:      #4e7457;
+  --wine:            #9b2226;   /* script headlines, logo accent */
+  --glaze:           #4e7457;   /* green plate glaze */
+  --glaze-rim:       #9b6b3c;   /* toasted rim */
+  --vermilion:       #e0592f;   /* the one doodle accent */
+  --oat:             #efe3c8;
+  --butter:          #f7d774;   /* buttons */
+  --pink:            #f4b6c2;   /* main call to action */
+  --pink-light:      #fbe1e6;
+  --mint:            #cfe3c1;
+  /* flat three-tone gingham, same as the dinners tablecloth */
+  --gingham: conic-gradient(var(--pink-light) 0 25%, var(--bg) 0 50%, var(--pink-light) 0 75%, var(--pink) 0) 0 0 / 36px 36px;
   --hand:            'Mansalva', 'Comic Sans MS', cursive;
   --display-face:    'Mansalva', 'Comic Sans MS', cursive;
   --script:          'Nothing You Could Do', cursive;
@@ -1070,7 +1073,7 @@ html {
 [data-theme="garden"] .font-mono { font-family: var(--font-body); }
 [data-theme="garden"] .receipt-price { font-variant-numeric: tabular-nums; }
 [data-theme="garden"] :focus-visible { outline: 2px dashed var(--glaze); outline-offset: 3px; }
-[data-theme="garden"] ::selection { background: var(--blush); }
+[data-theme="garden"] ::selection { background: var(--pink-light); }
 
 /* Show one variant of shared chrome per theme */
 .garden-only { display: none; }
@@ -1093,7 +1096,7 @@ html {
   padding: 30px 36px 30px;
   border-radius: 3px;
   border: 1.5px solid var(--ink);
-  box-shadow: 6px 6px 0 var(--linen);
+  box-shadow: 5px 5px 0 var(--linen);
 }
 [data-theme="garden"] .receipt-strip-content::before { /* washi tape */
   inset: auto;
@@ -1102,8 +1105,8 @@ html {
   width: 130px;
   height: 28px;
   z-index: 2;
-  transform: translateX(-50%) rotate(-3deg);
-  background: var(--blush);
+  transform: translateX(-50%) rotate(-1deg);
+  background: var(--pink);
   mix-blend-mode: normal;
   clip-path: var(--torn);
 }
@@ -1120,7 +1123,7 @@ html {
   line-height: 1;
   color: var(--ink);
   display: inline-block;
-  transform: rotate(-2deg);
+  transform: rotate(-1deg);
 }
 .garden-logo span { color: var(--wine); }
 .garden-hero { position: relative; text-align: center; padding: 34px 0 6px; }
@@ -1138,7 +1141,7 @@ html {
   font-size: 1.02em;
   letter-spacing: 0;
   display: inline-block;
-  transform: rotate(-3deg);
+  transform: rotate(-1deg);
   margin-top: 6px;
 }
 .garden-hero p {
@@ -1151,14 +1154,12 @@ html {
 }
 .garden-swash { display: block; margin: 8px auto 0; width: min(240px, 60%); color: var(--glaze); }
 .garden-doodle { position: absolute; pointer-events: none; }
-.garden-doodle--vase { width: 78px; left: -4px; top: 20px; transform: rotate(-7deg); }
-.garden-doodle--bowls { width: 92px; right: -2px; top: 18px; transform: rotate(6deg); }
-.garden-doodle--mug { width: 62px; right: 14px; bottom: -12px; transform: rotate(-8deg); }
+.garden-doodle--vase { width: 78px; left: -4px; top: 20px; transform: rotate(-3deg); }
+.garden-doodle--bowls { width: 92px; right: -2px; top: 18px; transform: rotate(3deg); }
 @media (max-width: 640px) {
   .garden-hero { padding-top: 64px; }
   .garden-doodle--vase { width: 40px; left: 6px; top: 4px; }
   .garden-doodle--bowls { width: 58px; right: 4px; top: 18px; }
-  .garden-doodle--mug { display: none; }
 }
 
 /* ── Nav: paper tags hanging off a drawn vine ────────────────────────────── */
@@ -1169,7 +1170,7 @@ html {
   margin-top: 18px;
   padding: 26px 4px 14px;
   border-bottom: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 30' preserveAspectRatio='none' fill='none' stroke='%231e1a16' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M2 10 C40 2 70 18 120 9 S200 4 238 12'/%3E%3Cpath d='M38 7 q-8 -7 -2 -12 q6 5 2 12z M96 12 q2 -10 10 -10 q0 8 -10 10z M160 6 q-6 -8 1 -11 q5 6 -1 11z M206 8 q4 -8 11 -6 q-3 7 -11 6z' fill='%23b9c9b0'/%3E%3C/svg%3E") top center / 100% 26px no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 30' preserveAspectRatio='none' fill='none' stroke='%231f1c17' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 10 C40 2 70 18 120 9 S200 4 238 12'/%3E%3Cpath d='M38 7 q-8 -7 -2 -12 q6 5 2 12z M96 12 q2 -10 10 -10 q0 8 -10 10z M160 6 q-6 -8 1 -11 q5 6 -1 11z M206 8 q4 -8 11 -6 q-3 7 -11 6z' fill='%23cfe3c1'/%3E%3C/svg%3E") top center / 100% 26px no-repeat;
 }
 [data-theme="garden"] .receipt-nav-links { gap: 10px; font-size: inherit; font-weight: 400; letter-spacing: 0; justify-content: center; }
 [data-theme="garden"] .receipt-nav-link,
@@ -1186,12 +1187,12 @@ html {
   border-radius: 3px 3px 10px 3px;
   padding: 12px 11px 7px;
   box-shadow: 2px 2px 0 var(--linen);
-  transform: rotate(-3deg);
+  transform: rotate(-1deg);
   transform-origin: top center;
   transition: transform .25s ease, color .2s;
 }
-[data-theme="garden"] .receipt-nav-link:nth-child(2n) { transform: rotate(3deg); }
-[data-theme="garden"] .receipt-nav-link:nth-child(3n) { transform: rotate(-1deg); }
+[data-theme="garden"] .receipt-nav-link:nth-child(2n) { transform: rotate(1deg); }
+[data-theme="garden"] .receipt-nav-link:nth-child(3n) { transform: rotate(-.5deg); }
 [data-theme="garden"] .receipt-nav-link::after,
 [data-theme="garden"] .receipt-nav-signin::after { /* punched hole */
   content: '';
@@ -1206,7 +1207,7 @@ html {
 }
 [data-theme="garden"] .receipt-nav-link:hover,
 [data-theme="garden"] .receipt-nav-signin:hover { transform: rotate(0); color: var(--wine); background: var(--bg); }
-[data-theme="garden"] .receipt-nav-link--active { background: var(--sage); color: var(--ink); }
+[data-theme="garden"] .receipt-nav-link--active { background: var(--mint); color: var(--ink); }
 [data-theme="garden"] .receipt-nav-link--muted { color: var(--ink-muted); font-size: 16px; }
 
 /* ── Section headings ────────────────────────────────────────────────────── */
@@ -1220,7 +1221,7 @@ html {
   font-weight: 400;
   letter-spacing: 0;
   text-transform: lowercase;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 12' preserveAspectRatio='none' fill='none' stroke='%233f6a4c' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M3 7 C60 2 110 11 160 6 S260 3 297 7'/%3E%3C/svg%3E") left bottom / 100% 10px no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 12' preserveAspectRatio='none' fill='none' stroke='%231f1c17' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 7 C60 2 110 11 160 6 S260 3 297 7'/%3E%3C/svg%3E") left bottom / 100% 10px no-repeat;
 }
 [data-theme="garden"] .receipt-section-bar-count {
   font-family: var(--hand);
@@ -1242,19 +1243,22 @@ html {
   border: 1.5px solid var(--ink);
   padding: 6px 6px 14px;
   background: var(--bg);
-  box-shadow: 4px 4px 0 var(--linen);
-  transform: rotate(-1.5deg);
+  box-shadow: 5px 5px 0 var(--linen);
+  transform: rotate(-1deg);
 }
 [data-theme="garden"] .receipt-photo-frame img { filter: none; }
+/* the pots sit on the gingham tablecloth (photos are cut out) */
+[data-theme="garden"] .receipt-photo-frame > img,
+[data-theme="garden"] .receipt-photo-frame > div { background: var(--gingham); background-size: 24px 24px; }
 [data-theme="garden"] .receipt-photo-frame::after { /* tape instead of halftone */
   inset: auto;
   top: -7px;
   left: 50%;
   width: 46%;
   height: 14px;
-  transform: translateX(-50%) rotate(3deg);
+  transform: translateX(-50%) rotate(1deg);
   mix-blend-mode: normal;
-  background: var(--gold);
+  background: var(--butter);
   clip-path: var(--torn);
 }
 [data-theme="garden"] .receipt-polaroid-caption { font-family: var(--script); font-size: 15px; }
@@ -1289,7 +1293,7 @@ html {
   letter-spacing: 0;
   text-transform: lowercase;
   color: var(--ink);
-  background: var(--linen);
+  background: var(--butter);
   border: 2.5px solid var(--ink);
   border-radius: var(--wobbly);
   padding: 9px 20px 11px;
@@ -1300,7 +1304,7 @@ html {
 [data-theme="garden"] button.font-mono::after { content: none; }
 [data-theme="garden"] .receipt-action-btn:hover,
 [data-theme="garden"] button.font-mono:hover {
-  background: var(--linen);
+  background: var(--butter);
   color: var(--ink);
   transform: translate(-1px, -1px) rotate(-1deg);
   box-shadow: 4px 6px 0 var(--ink);
@@ -1310,7 +1314,7 @@ html {
 [data-theme="garden"] .receipt-action-btn:disabled { background: var(--linen); color: var(--ink-muted); border-color: var(--ink-muted); box-shadow: none; transform: none; }
 /* the main call to action (bid / buy) is pink, like .btn.red on the dinners site */
 [data-theme="garden"] .receipt-action-btn,
-[data-theme="garden"] .receipt-action-btn:hover { background: var(--wine); color: var(--bg); }
+[data-theme="garden"] .receipt-action-btn:hover { background: var(--pink); color: var(--ink); }
 /* secondary / ghost / danger variants of <Button> */
 [data-theme="garden"] button.font-mono.text-\[var\(--ink-muted\)\] { background: var(--bg); }
 [data-theme="garden"] button.font-mono.text-\[var\(--error\)\] { background: var(--bg); color: var(--wine); border-color: var(--wine); box-shadow: 3px 4px 0 var(--wine); }
@@ -1353,8 +1357,8 @@ html {
   border-radius: 3px;
   max-width: 420px;
   padding: 30px 28px 26px;
-  box-shadow: 6px 6px 0 var(--linen);
-  transform: rotate(-.6deg);
+  box-shadow: 5px 5px 0 var(--linen);
+  transform: rotate(-.5deg);
 }
 [data-theme="garden"] .receipt-modal::before {
   content: '';
@@ -1363,8 +1367,8 @@ html {
   left: 50%;
   width: 110px;
   height: 26px;
-  transform: translateX(-50%) rotate(-3deg);
-  background: var(--sage);
+  transform: translateX(-50%) rotate(-1deg);
+  background: var(--mint);
   clip-path: var(--torn);
 }
 
@@ -1393,7 +1397,7 @@ html {
   border-radius: var(--wobbly);
   padding: 6px 12px 8px;
   cursor: pointer;
-  transform: rotate(2deg);
+  transform: rotate(1deg);
 }
 .garden-theme-toggle:hover { color: var(--wine); border-color: var(--wine); }
 @media (max-width: 640px) {
