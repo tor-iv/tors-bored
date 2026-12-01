@@ -1,4 +1,5 @@
-import { placeSetting, fmtDate, esc, api, plural, $ } from './art.js';
+import { sparkle } from './play.js';
+import { stool, placeSetting, fmtDate, esc, api, plural, $ } from './art.js';
 import { mountRules } from './themes.js';
 import type { Dinner, Booked } from './types.js';
 
@@ -13,8 +14,8 @@ let guests: string[] = [];
 function renderTable(): void {
   const names = [nameIn.value.trim() || 'you', ...guests.map((g, i) => g.trim() || `guest ${i + 1}`)];
   $('#table').innerHTML = Array.from({ length: 1 + MAX_PLUS_ONES }, (_, i) => i < names.length
-    ? `<div class="place">${placeSetting(i + 1)}<div class="place-card">${esc(names[i])}</div></div>`
-    : `<div class="place empty">${placeSetting(i + 1, { filled: false })}</div>`).join('');
+    ? `<div class="place">${placeSetting(i + 1)}<div class="place-card" data-drag>${esc(names[i])}</div>${stool(true, i + 2)}</div>`
+    : `<div class="place empty">${placeSetting(i + 1, { filled: false })}${stool(false, i + 2)}</div>`).join('');
   if (!dinner) return;
   const over = names.length > dinner.seats_left;
   left.textContent = over
@@ -54,7 +55,8 @@ $<HTMLFormElement>('#f').onsubmit = async (e) => {
   goBtn.disabled = true;
   try {
     const out = await api<Booked>('/api/reservations', { method: 'POST', body: { dinner_id: id, name: nameIn.value, email: emailIn.value, guests: named } });
-    location.href = out.next;
+    sparkle(goBtn);
+    setTimeout(() => { location.href = out.next; }, 450);
   } catch (ex) { err.textContent = (ex as Error).message.toLowerCase(); goBtn.disabled = false; }
 };
 

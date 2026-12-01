@@ -7,9 +7,9 @@
 const TG_INK = "var(--ink, #1f1c17)";
 const TG_CARD = "var(--card, #fffbec)";
 // Mostly unfilled line work. Only two fills are used, one per icon at most:
-// poppy (tor's doodle-sheet accent) and glaze (the green of tor's favorite
-// plate). Other entries stay as hints of what color the thing is, unfilled.
-const W = { red: "#e0592f", sage: "#4e7457", plum: "", sky: "", sun: "", tan: "", pink: "", brown: "#9b6b3c", olive: "#4e7457" };
+// poppy (tor's doodle-sheet accent) and a pastel leaf green. The dark plate
+// glaze is kept for plates only, as a highlight. Other entries stay as hints of what color the thing is, unfilled.
+const W = { red: "#e0592f", sage: "#a8c47a", plum: "", sky: "", sun: "", tan: "", pink: "", brown: "#9b6b3c", olive: "#4e7457" };
 const FILLED = new Set([W.red, W.sage]);
 // d is SVG markup (paths/circles) drawn with the ink stroke.
 const DOODLES = {
@@ -18,6 +18,8 @@ const DOODLES = {
     raccoon: { wash: W.sky, d: `<path d="M10 14l4-8 6 6h8l6-6 4 8c2 6 1 14-4 19-6 6-14 6-20 0-5-5-6-13-4-19z"/><path d="M12 20c4-3 8-2 10 2-2 4-7 4-10 1zM36 20c-4-3-8-2-10 2 2 4 7 4 10 1z" style="fill:${TG_INK}"/><path d="M22 31c1 2 3 2 4 0"/><circle cx="24" cy="28" r="1.5" style="fill:${TG_INK}"/>` },
     tophat: { wash: W.plum, d: `<path d="M14 34V12c0-2 20-2 20 0v22"/><path d="M6 36c4-3 32-3 36 0-4 3-32 3-36 0z"/><path d="M14 28c6 2 14 2 20 0" stroke="${W.red}" stroke-width="3"/>` },
     flask: { wash: W.sage, d: `<path d="M19 6h10M21 6v13L10 38c-2 3 0 5 3 5h22c3 0 5-2 3-5L27 19V6"/><path d="M14 31c6-2 14 2 20 0"/><circle cx="22" cy="36" r="1.6"/><circle cx="28" cy="38" r="1"/><circle cx="31" cy="10" r="2"/><circle cx="35" cy="5" r="1.4"/>` },
+    // little red Vietnamese plastic stool (tor's cameo request)
+    stool: { wash: W.red, d: `<path d="M10 17h28l-2 26h-5l-2-12H17l-2 12h-5z"/><path d="M7 12c0-2 34-2 34 0v5H7z" style="fill:${W.red}"/><path d="M19 14.5h10"/><path d="M12 25h24"/>` },
     // spice
     milk: { wash: W.sky, d: `<path d="M15 8h18l-2 34H17z"/><path d="M16 18c5 2 11-2 16 0"/>` },
     chili: { wash: W.red, d: `<path d="M30 10c-2 0-3 2-3 4-6 1-8 8-10 14-2 5-6 9-10 11 10 2 22-4 25-14 1-5 0-9-2-11"/><path d="M27 14c1-4 4-7 8-8"/>` },
@@ -82,7 +84,7 @@ const DOODLES = {
     plant: { wash: W.sage, d: `<path d="M14 30h20l-3 14H17z"/><path d="M24 30V14M24 22c-6 0-10-4-10-10 6 0 10 4 10 10zM24 18c5 0 9-4 9-9-5 0-9 4-9 9zM24 26c4-2 8-2 11 1-4 2-8 2-11-1z"/>` },
     gift: { wash: W.red, d: `<path d="M8 20h32v8H8zM10 28h28v14H10zM24 20v22"/><path d="M24 20c-4-6-12-8-12-3 0 3 6 3 12 3 6 0 12 0 12-3 0-5-8-3-12 3z"/>` },
     heart: { wash: W.pink, d: `<path d="M24 40C12 32 6 26 6 18c0-6 5-10 10-10 4 0 6 2 8 6 2-4 4-6 8-6 5 0 10 4 10 10 0 8-6 14-18 22z"/>` },
-    plate: { wash: W.sage, d: `<circle cx="24" cy="24" r="15" style="fill:${W.sage}" stroke="${W.brown}" stroke-width="3"/><circle cx="24" cy="24" r="10" stroke="${W.brown}" opacity=".5"/><path d="M4 10v10c0 2 3 2 3 0M7 10v28M44 10c-4 4-4 12 0 14v14"/>` },
+    plate: { wash: W.sage, d: `<circle cx="24" cy="24" r="15" style="fill:#4e7457" stroke="${W.brown}" stroke-width="3"/><circle cx="24" cy="24" r="10" stroke="${W.brown}" opacity=".5"/><path d="M4 10v10c0 2 3 2 3 0M7 10v28M44 10c-4 4-4 12 0 14v14"/>` },
     party: { wash: W.sun, d: `<path d="M8 42l8-24 14 14z"/><path d="M12 30l6 6M14 24l8 8"/><path d="M26 10c2-4 6-4 6 0M34 18c4-2 8 0 6 4M36 8l2-2M40 14h3M22 6l1-3" /><circle cx="30" cy="26" r="1.5" fill="${W.red}"/><circle cx="42" cy="28" r="1.5" fill="${W.sky}"/>` },
     cross: { wash: W.red, d: `<path d="M12 12l24 24M36 12L12 36"/>` },
     squiggle: { wash: W.tan, d: `<path d="M6 24c4-8 8-8 12 0s8 8 12 0 8-8 12 0"/>` },
@@ -104,4 +106,4 @@ function doodle(id, size = 44) {
     return `<svg class="tg-doodle" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true">${doodleInner(id)}</svg>`;
 }
 /** Shared wobble filter; insert once into the page. */
-const TG_WOBBLE_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tg-wobble"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg>`;
+const TG_WOBBLE_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tg-wobble"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter><filter id="tg-inked"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.2"/></filter></svg>`;

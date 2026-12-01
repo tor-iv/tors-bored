@@ -40,7 +40,8 @@ fn err(code: StatusCode, msg: impl Into<String>) -> Response {
     (code, Json(json!({ "error": msg.into() }))).into_response()
 }
 fn internal(e: impl std::fmt::Display) -> Response {
-    err(StatusCode::INTERNAL_SERVER_ERROR, e.to_string())
+    eprintln!("taste: internal error: {e}");
+    err(StatusCode::INTERNAL_SERVER_ERROR, "Something went wrong")
 }
 
 pub fn migrate(conn: &Connection) -> rusqlite::Result<()> {

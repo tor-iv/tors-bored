@@ -1,27 +1,26 @@
-# tors-bored dinners: one Rust binary + static files.
-# Built on the fieldhouse box as the `dinners` compose service.
-# Compiled JS in public/js is committed, so no Node stage is needed.
-
-# Cargo.lock needs rustc >= 1.95 (parking_lot 0.13), so track latest stable.
-FROM rust:1-bookworm AS builder
+# Dinners site: Rust binary + static public/ (compiled JS is committed, so no Node here).
+FROM rust:1.96-slim-bookworm AS build
+# cmake: aws-lc-sys (rustls crypto) falls back to it on some targets.
+RUN apt-get update && apt-get install -y --no-install-recommends cmake && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
-# Cache dependency builds: compile a stub first, then the real sources.
+# Build dependencies against stub sources first so code edits don't recompile the world.
 COPY Cargo.toml Cargo.lock ./
 RUN mkdir src && echo 'fn main() {}' > src/main.rs && touch src/lib.rs \
-    && cargo build --release --locked && rm -rf src
+ && cargo build --release --locked && rm -rf src
 COPY src ./src
 RUN touch src/main.rs src/lib.rs && cargo build --release --locked
 
 FROM debian:bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
-    && rm -rf /var/lib/apt/lists/* \
-    && useradd --uid 1001 --create-home app \
-    && mkdir -p /app/data && chown 1001:1001 /app/data
+# ca-certificates: outbound HTTPS (Anthropic). tzdata: the SQL uses 'localtime'.
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates tzdata \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --system --uid 1001 --home-dir /app app \
+ && mkdir -p /app/data && chown app:app /app/data
 WORKDIR /app
-COPY --from=builder /src/target/release/tors-bored /app/tors-bored
+COPY --from=build /src/target/release/tors-bored /app/dinners
 COPY public /app/public
-USER 1001
-# HOST must be 0.0.0.0 so Caddy can reach it from another container.
-ENV HOST=0.0.0.0 PORT=3000 DB_FILE=/app/data/tors-bored.db PUBLIC_DIR=/app/public COOKIE_SECURE=1
+# DB_FILE keeps the name the live box volume already uses.
+ENV HOST=0.0.0.0 PORT=3000 PUBLIC_DIR=/app/public DB_FILE=/app/data/tors-bored.db TZ=America/New_York COOKIE_SECURE=1
+USER app
 EXPOSE 3000
-CMD ["/app/tors-bored"]
+CMD ["/app/dinners"]

@@ -1,4 +1,5 @@
-import { placeSetting, fmtDate, esc, api, $ } from './art.js';
+import './play.js';
+import { stool, placeSetting, fmtDate, esc, api, $ } from './art.js';
 import type { ReservationView, MountTasteGame } from './types.js';
 
 const q = new URLSearchParams(location.search);
@@ -10,8 +11,8 @@ try {
   const { day, time } = fmtDate(dinner.date);
   $('#when').textContent = reservation.cancelled_at ? 'this reservation was cancelled' : `${dinner.title} · ${day} at ${time}`;
   const names = [reservation.name, ...reservation.guests];
-  if (!reservation.cancelled_at) showCalendarLinks(dinner.date, dinner.title, dinner.theme, names.length);
-  $('#table').innerHTML = names.map((n, i) => `<div class="place">${placeSetting(i + 1)}<div class="place-card">${esc(n)}</div></div>`).join('');
+  if (!reservation.cancelled_at) showCalendarLinks(dinner.id, dinner.date, dinner.title, dinner.theme, names.length);
+  $('#table').innerHTML = names.map((n, i) => `<div class="place">${placeSetting(i + 1)}<div class="place-card" data-drag>${esc(n)}</div>${stool(true, i + 2)}</div>`).join('');
 
   $('#cancel').onclick = async (e) => {
     e.preventDefault();
@@ -51,8 +52,8 @@ function calTime(local: string, addHours: number): string {
   return `${dt.getUTCFullYear()}${p(dt.getUTCMonth() + 1)}${p(dt.getUTCDate())}T${p(dt.getUTCHours())}${p(dt.getUTCMinutes())}00`;
 }
 
-function showCalendarLinks(date: string, title: string, theme: string | null, party: number): void {
-  const details = `${theme ? `Theme: ${theme}. ` : ''}Party of ${party}. Your reservation: ${location.href}`;
+function showCalendarLinks(dinnerId: number, date: string, title: string, theme: string | null, party: number): void {
+  const details = `${theme ? `Theme: ${theme}. ` : ''}Party of ${party}. Details: ${location.origin}/dinner.html?id=${dinnerId}`;
   const g = new URL('https://calendar.google.com/calendar/render');
   g.search = new URLSearchParams({ action: 'TEMPLATE', text: `${title} at tor's`, dates: `${calTime(date, 0)}/${calTime(date, 3)}`, details }).toString();
   const cal = $('#cal');
