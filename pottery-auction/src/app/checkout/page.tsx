@@ -77,7 +77,7 @@ export default async function CheckoutPage({ searchParams }: Props) {
   const { sku } = await searchParams;
 
   const cookieStore = await cookies();
-  const theme = cookieStore.get('theme')?.value ?? 'receipt';
+  const theme = cookieStore.get('theme')?.value ?? 'garden';
 
   if (!sku) {
     return <ErrorShell message="NO ITEM SPECIFIED" />;
@@ -151,7 +151,7 @@ export default async function CheckoutPage({ searchParams }: Props) {
     );
   }
 
-  if (theme !== 'receipt') {
+  if (theme !== 'receipt' && theme !== 'garden') {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16">
         <h1 className="text-2xl font-bold mb-6" style={{ color: 'var(--ink)', fontFamily: 'var(--font-display)' }}>

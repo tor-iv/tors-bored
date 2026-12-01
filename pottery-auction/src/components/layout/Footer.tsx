@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useTheme } from '@/contexts/ThemeContext';
+import { useTheme, isPaperTheme } from '@/contexts/ThemeContext';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import VisitorCounter from '@/components/theme/y2k/VisitorCounter';
 
@@ -16,7 +16,7 @@ export default function Footer() {
   const { theme } = useTheme();
   const year = new Date().getFullYear();
 
-  if (theme === 'receipt') {
+  if (isPaperTheme(theme)) {
     // Footer content lives on the paper (ReceiptFooterChrome); only the theme
     // toggle sits outside so y2k stays reachable from every page.
     return (

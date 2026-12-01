@@ -151,7 +151,7 @@ export default async function AccountPage() {
   const outbidBids = allBids.filter((b) => b.status === 'outbid').slice(0, 5);
 
   const cookieStore = await cookies();
-  const theme = cookieStore.get('theme')?.value ?? 'receipt';
+  const theme = cookieStore.get('theme')?.value ?? 'garden';
 
   if (theme === 'y2k') {
     return (

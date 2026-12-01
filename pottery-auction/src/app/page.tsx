@@ -25,7 +25,7 @@ function money(n?: number | null): string {
 
 export default async function Home() {
   const cookieStore = await cookies();
-  const theme = cookieStore.get('theme')?.value ?? 'receipt';
+  const theme = cookieStore.get('theme')?.value ?? 'garden';
 
   if (theme === 'y2k') {
     // Fetch data for Y2K home too
@@ -94,7 +94,7 @@ export default async function Home() {
   }
 
   // receipt: falls through to receipt code below
-  if (theme !== 'receipt') return <HomeClient />;
+  if (theme !== 'receipt' && theme !== 'garden') return <HomeClient />;
 
   // Receipt theme: fetch real data
   const [featuredRows, activeRows, shopRows] = await Promise.all([

@@ -14,7 +14,7 @@ export default async function BrowsePage() {
     .orderBy(desc(items.created_at));
 
   const cookieStore = await cookies();
-  const theme = cookieStore.get('theme')?.value ?? 'receipt';
+  const theme = cookieStore.get('theme')?.value ?? 'garden';
 
   // ── Y2K branch (camelCase props — unchanged) ───────────────────────────────
   if (theme === 'y2k') {
