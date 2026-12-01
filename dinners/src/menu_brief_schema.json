@@ -1,0 +1,107 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "headline",
+    "tableVibe",
+    "mustAvoid",
+    "courses",
+    "spicePlan",
+    "drinksAndHelp",
+    "shoppingNotes",
+    "wildcard"
+  ],
+  "properties": {
+    "headline": {
+      "type": "string",
+      "description": "One playful sentence summing up this table."
+    },
+    "tableVibe": {
+      "type": "string",
+      "description": "2-3 sentences on the group's tastes and how adventurous they are."
+    },
+    "mustAvoid": {
+      "type": "array",
+      "description": "Every allergy and dietary rule, with who it applies to and what it means in the kitchen.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule",
+          "guests",
+          "kitchenNote"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "guests": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "kitchenNote": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "courses": {
+      "type": "array",
+      "description": "3-5 courses that fit the theme and the table.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "course",
+          "dish",
+          "why",
+          "safeFor",
+          "swaps"
+        ],
+        "properties": {
+          "course": {
+            "type": "string",
+            "description": "e.g. Snack, Starter, Main, Side, Dessert"
+          },
+          "dish": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string",
+            "description": "Which answers this dish plays to."
+          },
+          "safeFor": {
+            "type": "string",
+            "description": "Confirms it avoids the allergies/diets above, or names who needs the swap."
+          },
+          "swaps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "spicePlan": {
+      "type": "string",
+      "description": "How to handle the spread of spice tolerance (e.g. chili oil on the side)."
+    },
+    "drinksAndHelp": {
+      "type": "string",
+      "description": "What guests are bringing and who wants to help cook, with a suggestion for a task."
+    },
+    "shoppingNotes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "wildcard": {
+      "type": "string",
+      "description": "One fun idea drawn from the guests' dream bites or vibes."
+    }
+  }
+}

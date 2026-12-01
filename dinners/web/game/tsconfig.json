@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022", "dom"],
+    "strict": true,
+    "outDir": "../../public/js",
+    "removeComments": false,
+    "sourceMap": false,
+    "skipLibCheck": true
+  },
+  "files": ["taste-game.ts"]
+}

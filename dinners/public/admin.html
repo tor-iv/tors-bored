@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="/fonts/caprasimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<title>Host Kitchen</title>
+</head>
+<body>
+<div class="wrap">
+<header class="site-head"><a class="logo" href="/">tor&rsquo;s <span>bored</span> dinners</a><nav><a href="/">dinners</a><a href="/admin.html">host</a></nav></header>
+<section id="login" class="paper tilt" style="max-width:420px;margin:50px auto" hidden>
+  <p class="sub">host&rsquo;s kitchen</p>
+  <form id="lf"><label for="pw">password</label><input id="pw" type="password" autocomplete="current-password">
+  <div class="err" id="lerr"></div><div class="actions"><button class="btn">let me in</button></div></form>
+</section>
+<section id="app" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap">
+    <div><p class="sub">host&rsquo;s kitchen</p><h1 class="doodle-title">plan a dinner</h1></div>
+    <button class="btn alt small" id="logout">log out</button>
+  </div>
+  <div class="admin-grid">
+    <form class="paper tilt" id="df">
+      <p class="sub" id="ftitle">new dinner</p>
+      <label for="date">date &amp; time</label><input id="date" type="datetime-local" required>
+      <label for="title">title</label><input id="title" maxlength="120" placeholder="friday night feast" required>
+      <label for="theme">theme (optional)</label><input id="theme" list="themes" maxlength="120" placeholder="pick one or make one up">
+      <datalist id="themes"></datalist>
+      <div id="theme-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+      <label for="capacity">seats</label><input id="capacity" type="number" min="1" max="200" value="8" required>
+      <label for="description">a little note</label><textarea id="description" maxlength="2000" placeholder="what to expect, dress code, etc."></textarea>
+      <div class="err" id="derr"></div>
+      <div class="actions"><button class="btn red" id="save">add to calendar</button><button type="button" class="btn alt small" id="cancelEdit" hidden>cancel edit</button></div>
+    </form>
+    <div id="list"></div>
+  </div>
+</section>
+</div>
+<script type="module" src="/js/admin.js"></script>
+</body>
+</html>

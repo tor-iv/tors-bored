@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="/fonts/caprasimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<title>Set Your Place</title>
+</head>
+<body>
+<div class="wrap">
+<header class="site-head"><a class="logo" href="/">tor&rsquo;s <span>bored</span> dinners</a><nav><a href="/">dinners</a><a href="/admin.html">host</a></nav></header>
+<div id="top"></div>
+<section class="reserve">
+  <div class="paper tilt">
+    <form id="f" novalidate>
+      <p class="sub">set your place</p>
+      <label for="name">your name</label>
+      <input id="name" autocomplete="name" maxlength="80" required>
+      <label for="email">email (for the details)</label>
+      <input id="email" type="email" autocomplete="email" maxlength="160" required>
+      <div id="guests"></div>
+      <div class="actions"><button type="button" class="btn alt small" id="add">+ add a guest</button></div>
+      <div class="err" id="err" role="alert"></div>
+      <div class="actions"><button class="btn red" id="go">save my seat</button></div>
+    </form>
+  </div>
+  <div>
+    <div class="tablecloth" id="table" aria-label="your table"></div>
+    <p class="seat-note" id="left" style="text-align:center;margin-top:12px"></p>
+  </div>
+</section>
+<div id="rules"></div>
+</div>
+<script type="module" src="/js/dinner.js"></script>
+</body>
+</html>
