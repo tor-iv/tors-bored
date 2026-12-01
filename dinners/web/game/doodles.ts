@@ -110,4 +110,4 @@ function doodle(id: string, size = 44): string {
 }
 
 /** Shared wobble filter; insert once into the page. */
-const TG_WOBBLE_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tg-wobble"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg>`;
+const TG_WOBBLE_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tg-wobble"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter><filter id="tg-inked"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.2"/></filter></svg>`;

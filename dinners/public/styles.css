@@ -121,13 +121,6 @@ a { color: var(--ink); text-decoration-color: var(--poppy); text-decoration-thic
 .card:nth-child(3n+2) { --tilt: 1.2deg; }
 .card:nth-child(3n) { --tilt: -.4deg; }
 .card:hover { transform: rotate(0) translateY(-4px); box-shadow: 0 18px 30px -14px rgba(60,40,20,.45); }
-.card::before { /* washi tape */
-  content: ''; position: absolute; top: -12px; left: 50%; width: 110px; height: 26px; transform: translateX(-50%) rotate(-3deg);
-  background: repeating-linear-gradient(45deg, var(--tape) 0 8px, color-mix(in srgb, var(--tape) 70%, white) 8px 16px);
-  box-shadow: 0 1px 2px rgba(0,0,0,.08); opacity: .95;
-}
-.card:nth-child(3n+2)::before { background: repeating-linear-gradient(-45deg, rgba(231,154,169,.55) 0 8px, rgba(255,255,255,.4) 8px 16px); left: 30%; transform: translateX(-50%) rotate(4deg); }
-.card:nth-child(3n)::before { background: repeating-linear-gradient(90deg, rgba(239,180,63,.5) 0 6px, rgba(255,255,255,.35) 6px 12px); left: 70%; }
 
 .date-stamp { font-family: var(--hand); font-size: 19px; color: var(--ink-soft); line-height: 1.1; }
 .card h2 { font-family: var(--display); font-size: 32px; line-height: 1.1; margin: 6px 0 8px; }
@@ -227,8 +220,6 @@ pre.brief { white-space: pre-wrap; background: var(--paper-2); padding: 12px; bo
 .x svg { width: 18px; height: 18px; display: block; }
 .rules { max-width: 640px; margin: 50px auto 0; transform: rotate(-1deg); background: #fff8d9;
   background-image: repeating-linear-gradient(transparent 0 31px, rgba(156,195,207,.45) 31px 32px); background-position: 0 62px; }
-.rules::before { content: ''; position: absolute; top: -12px; left: 40%; width: 96px; height: 24px; transform: rotate(3deg);
-  background: repeating-linear-gradient(-45deg, rgba(246,185,196,.75) 0 7px, rgba(255,255,255,.5) 7px 14px); }
 .rules .note-title { font-family: var(--script); color: var(--wine); font-size: 30px; margin: 0 0 4px; line-height: 1.1; }
 .rules li { line-height: 32px; padding-top: 0; padding-bottom: 0; }
 .rules .sig { font-family: var(--script); color: var(--ink); font-size: 24px; text-align: right; margin: 8px 6px 0 0; }
@@ -280,3 +271,30 @@ pre.brief { white-space: pre-wrap; background: var(--paper-2); padding: 12px; bo
 @keyframes settle { 0% { scale: 1.08; } 60% { scale: .97; } 100% { scale: 1; } }
 @keyframes flicker { 0%,100% { transform: scale(1) rotate(0); } 30% { transform: scale(.92,1.06) rotate(-3deg); } 60% { transform: scale(1.04,.95) rotate(2deg); } }
 @keyframes spark { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+
+/* ---------- washi tape: translucent, torn ends, holding corners ---------- */
+:root {
+  --tape-pink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 30' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='p' width='9' height='9' patternUnits='userSpaceOnUse' patternTransform='rotate%2845%29'%3E%3Crect width='4' height='9' fill='white' opacity='.45'/%3E%3C/pattern%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 0'/%3E%3CfeComposite in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3C/defs%3E%3Cpolygon points='0.9,0.0 1.6,2.7 0.3,5.5 3.7,8.8 3.1,12.9 2.1,15.9 0.7,18.9 0.9,21.6 3.3,26.0 2.4,30.0 24.0,30.0 48.0,29.3 72.0,29.8 96.0,29.9 120.0,29.7 129.2,30.0 127.5,26.9 126.6,22.9 129.7,18.7 127.3,14.9 129.3,11.4 129.6,8.0 126.5,3.6 128.8,0.0 128.3,0.0 106.0,0.5 82.0,0.3 58.0,0.4 34.0,0.7 10.0,0.7' fill='%23f2a3b3' fill-opacity='0.62'/%3E%3Cpolygon points='0.9,0.0 1.6,2.7 0.3,5.5 3.7,8.8 3.1,12.9 2.1,15.9 0.7,18.9 0.9,21.6 3.3,26.0 2.4,30.0 24.0,30.0 48.0,29.3 72.0,29.8 96.0,29.9 120.0,29.7 129.2,30.0 127.5,26.9 126.6,22.9 129.7,18.7 127.3,14.9 129.3,11.4 129.6,8.0 126.5,3.6 128.8,0.0 128.3,0.0 106.0,0.5 82.0,0.3 58.0,0.4 34.0,0.7 10.0,0.7' fill='url%28%23p%29'/%3E%3Cpolygon points='0.9,0.0 1.6,2.7 0.3,5.5 3.7,8.8 3.1,12.9 2.1,15.9 0.7,18.9 0.9,21.6 3.3,26.0 2.4,30.0 24.0,30.0 48.0,29.3 72.0,29.8 96.0,29.9 120.0,29.7 129.2,30.0 127.5,26.9 126.6,22.9 129.7,18.7 127.3,14.9 129.3,11.4 129.6,8.0 126.5,3.6 128.8,0.0 128.3,0.0 106.0,0.5 82.0,0.3 58.0,0.4 34.0,0.7 10.0,0.7' fill='%23f2a3b3' filter='url%28%23f%29'/%3E%3Cpath d='M4 2.5 H126' stroke='white' stroke-opacity='.35'/%3E%3C/svg%3E");
+  --tape-butter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 30' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='p' width='10' height='10' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='5' cy='5' r='1.6' fill='white' opacity='.7'/%3E%3C/pattern%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 0'/%3E%3CfeComposite in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3C/defs%3E%3Cpolygon points='0.2,0.0 1.1,3.8 1.9,7.3 4.0,10.5 1.7,13.4 2.5,16.3 1.4,19.4 1.3,23.4 3.6,27.0 0.2,29.7 2.3,30.0 24.0,29.9 48.0,30.0 72.0,30.0 96.0,29.7 120.0,29.2 127.5,30.0 128.7,27.0 128.2,24.2 127.2,21.6 126.2,17.3 126.2,13.3 128.8,10.8 126.9,6.4 126.2,3.0 127.5,0.0 106.0,0.3 82.0,0.1 58.0,0.4 34.0,0.2 10.0,0.2' fill='%23f3cf5e' fill-opacity='0.62'/%3E%3Cpolygon points='0.2,0.0 1.1,3.8 1.9,7.3 4.0,10.5 1.7,13.4 2.5,16.3 1.4,19.4 1.3,23.4 3.6,27.0 0.2,29.7 2.3,30.0 24.0,29.9 48.0,30.0 72.0,30.0 96.0,29.7 120.0,29.2 127.5,30.0 128.7,27.0 128.2,24.2 127.2,21.6 126.2,17.3 126.2,13.3 128.8,10.8 126.9,6.4 126.2,3.0 127.5,0.0 106.0,0.3 82.0,0.1 58.0,0.4 34.0,0.2 10.0,0.2' fill='url%28%23p%29'/%3E%3Cpolygon points='0.2,0.0 1.1,3.8 1.9,7.3 4.0,10.5 1.7,13.4 2.5,16.3 1.4,19.4 1.3,23.4 3.6,27.0 0.2,29.7 2.3,30.0 24.0,29.9 48.0,30.0 72.0,30.0 96.0,29.7 120.0,29.2 127.5,30.0 128.7,27.0 128.2,24.2 127.2,21.6 126.2,17.3 126.2,13.3 128.8,10.8 126.9,6.4 126.2,3.0 127.5,0.0 106.0,0.3 82.0,0.1 58.0,0.4 34.0,0.2 10.0,0.2' fill='%23f3cf5e' filter='url%28%23f%29'/%3E%3Cpath d='M4 2.5 H126' stroke='white' stroke-opacity='.35'/%3E%3C/svg%3E");
+  --tape-mint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 30' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='p' width='8' height='8' patternUnits='userSpaceOnUse'%3E%3Cpath d='M8 0H0V8' fill='none' stroke='white' stroke-opacity='.5'/%3E%3C/pattern%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 0'/%3E%3CfeComposite in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3C/defs%3E%3Cpolygon points='3.1,0.0 1.2,3.2 3.9,5.9 0.8,9.3 0.2,11.9 2.7,14.7 0.2,17.5 1.0,21.0 0.5,25.5 3.1,29.1 3.0,30.0 24.0,29.3 48.0,29.3 72.0,29.3 96.0,29.8 120.0,29.9 128.1,30.0 128.4,27.0 128.3,24.4 126.4,21.4 128.0,17.3 129.0,14.7 129.2,11.7 126.5,8.8 129.8,6.0 127.7,1.6 128.8,0.0 106.0,0.4 82.0,0.6 58.0,0.6 34.0,0.5 10.0,0.7' fill='%23a9cf9b' fill-opacity='0.62'/%3E%3Cpolygon points='3.1,0.0 1.2,3.2 3.9,5.9 0.8,9.3 0.2,11.9 2.7,14.7 0.2,17.5 1.0,21.0 0.5,25.5 3.1,29.1 3.0,30.0 24.0,29.3 48.0,29.3 72.0,29.3 96.0,29.8 120.0,29.9 128.1,30.0 128.4,27.0 128.3,24.4 126.4,21.4 128.0,17.3 129.0,14.7 129.2,11.7 126.5,8.8 129.8,6.0 127.7,1.6 128.8,0.0 106.0,0.4 82.0,0.6 58.0,0.6 34.0,0.5 10.0,0.7' fill='url%28%23p%29'/%3E%3Cpolygon points='3.1,0.0 1.2,3.2 3.9,5.9 0.8,9.3 0.2,11.9 2.7,14.7 0.2,17.5 1.0,21.0 0.5,25.5 3.1,29.1 3.0,30.0 24.0,29.3 48.0,29.3 72.0,29.3 96.0,29.8 120.0,29.9 128.1,30.0 128.4,27.0 128.3,24.4 126.4,21.4 128.0,17.3 129.0,14.7 129.2,11.7 126.5,8.8 129.8,6.0 127.7,1.6 128.8,0.0 106.0,0.4 82.0,0.6 58.0,0.6 34.0,0.5 10.0,0.7' fill='%23a9cf9b' filter='url%28%23f%29'/%3E%3Cpath d='M4 2.5 H126' stroke='white' stroke-opacity='.35'/%3E%3C/svg%3E");
+  --tape-sky: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 30' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 0'/%3E%3CfeComposite in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3C/defs%3E%3Cpolygon points='1.3,0.0 3.2,3.8 3.3,7.6 2.6,11.2 1.1,15.0 3.8,19.4 3.9,22.0 2.7,26.4 3.6,29.0 2.9,30.0 24.0,30.0 48.0,30.0 72.0,29.6 96.0,29.6 120.0,29.4 127.3,30.0 129.3,27.4 127.7,23.6 126.3,19.6 130.0,16.7 129.9,12.3 129.5,8.1 126.9,4.0 128.3,0.0 106.0,0.7 82.0,0.3 58.0,0.5 34.0,0.2 10.0,0.7' fill='%239ccbdc' fill-opacity='0.55'/%3E%3Cpolygon points='1.3,0.0 3.2,3.8 3.3,7.6 2.6,11.2 1.1,15.0 3.8,19.4 3.9,22.0 2.7,26.4 3.6,29.0 2.9,30.0 24.0,30.0 48.0,30.0 72.0,29.6 96.0,29.6 120.0,29.4 127.3,30.0 129.3,27.4 127.7,23.6 126.3,19.6 130.0,16.7 129.9,12.3 129.5,8.1 126.9,4.0 128.3,0.0 106.0,0.7 82.0,0.3 58.0,0.5 34.0,0.2 10.0,0.7' fill='%239ccbdc' filter='url%28%23f%29'/%3E%3Cpath d='M4 2.5 H126' stroke='white' stroke-opacity='.35'/%3E%3C/svg%3E");
+}
+.card::before, .card::after, .rules::before, .paper.tilt::before {
+  content: ''; position: absolute; width: 92px; height: 26px; pointer-events: none;
+  background: var(--tape-pink) center / 100% 100% no-repeat; mix-blend-mode: multiply;
+  filter: drop-shadow(0 1px .5px rgba(31,28,23,.12));
+}
+.card::before { top: -9px; left: -24px; transform: rotate(-38deg); }
+.card::after { top: -9px; right: -24px; transform: rotate(36deg); width: 84px; }
+.card:nth-child(4n+1)::before { background-image: var(--tape-pink); }
+.card:nth-child(4n+1)::after { background-image: var(--tape-sky); }
+.card:nth-child(4n+2)::before { background-image: var(--tape-butter); }
+.card:nth-child(4n+2)::after { background-image: var(--tape-mint); }
+.card:nth-child(4n+3)::before { background-image: var(--tape-mint); }
+.card:nth-child(4n+3)::after { background-image: var(--tape-pink); }
+.card:nth-child(4n)::before { background-image: var(--tape-sky); }
+.card:nth-child(4n)::after { background-image: var(--tape-butter); }
+.card.admin-dinner::after { display: none; }
+.rules::before { top: -13px; left: calc(50% - 50px); width: 110px; transform: rotate(-3deg); background-image: var(--tape-butter); }
+.paper.tilt::before { top: -12px; left: 28px; transform: rotate(-6deg); background-image: var(--tape-mint); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .card::before, :root:not([data-theme="light"]) .card::after { mix-blend-mode: screen; opacity: .6; } }

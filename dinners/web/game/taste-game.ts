@@ -128,16 +128,16 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
       --g-olive:var(--glaze,var(--olive,#4e7457));--g-olive-deep:var(--olive-deep,#3b5a43);--g-rim:var(--glaze-rim,#9b6b3c);--g-leaf:var(--leaf,#a8c47a);--g-mint:var(--mint,#d7e6b8);
       --g-sage:var(--sage,#8fae6b);--g-marigold:var(--marigold,#efb43f);--g-blossom:var(--blossom,#e79aa9);--g-poppy:var(--poppy,#e0592f);
       --g-lavender:var(--lavender,#a796c8);--g-butter:var(--butter,#f8dc7a);--g-pink:var(--pink,#f6b9c4);--g-sky:var(--sky,#9cc3cf);
-      --g-display:var(--display,"Caprasimo"),Georgia,serif;--g-hand:var(--hand,"Mansalva"),"Segoe Print",cursive;--g-body:var(--body,"Bricolage Grotesque"),system-ui,sans-serif;
+      --g-display:var(--display,"Mansalva"),"Comic Sans MS",cursive;--g-hand:var(--hand,"Mansalva"),"Segoe Print",cursive;--g-body:var(--body,"Shantell Sans"),system-ui,sans-serif;
       --g-wob:255px 18px 225px 18px/18px 225px 18px 255px;
-      font-family:var(--g-body);font-size:1.02rem;line-height:1.45;color:var(--g-ink);
+      font-family:var(--g-body);font-variation-settings:"INFM" 35;font-size:1.02rem;line-height:1.45;color:var(--g-ink);
       background:url('${PAPER}'),radial-gradient(circle at 10% 6%,rgba(215,230,184,.7),transparent 32%),radial-gradient(circle at 94% 90%,rgba(231,154,169,.28),transparent 32%),radial-gradient(circle at 88% 10%,rgba(246,211,122,.3),transparent 28%),radial-gradient(circle at 6% 94%,rgba(156,195,207,.25),transparent 30%),var(--g-card);
       border:2.5px solid var(--g-ink);border-radius:var(--g-wob);box-shadow:5px 6px 0 rgba(31,28,23,.18);
       padding:28px 20px 22px;max-width:560px;margin:0 auto;box-sizing:border-box;position:relative}
   .tg *{box-sizing:border-box}
   .tg::before{content:"";position:absolute;top:-12px;left:50%;width:120px;height:26px;transform:translateX(-50%) rotate(-3deg);
       background:repeating-linear-gradient(45deg,rgba(231,154,169,.6) 0 8px,rgba(255,251,236,.7) 8px 16px);border-radius:2px}
-  .tg h2{font-family:var(--g-display);font-weight:400;font-size:1.9rem;margin:.1em 0 .25em;line-height:1.08;letter-spacing:-.01em;color:var(--g-ink)}
+  .tg h2{font-family:var(--g-display);font-weight:400;filter:url(#tg-inked);font-size:2rem;margin:.1em 0 .25em;line-height:1.08;letter-spacing:-.01em;color:var(--g-ink)}
   .tg h2.tg-script{font-family:var(--script,"Nothing You Could Do"),cursive;color:var(--wine,#9b2226);font-size:2.4rem;line-height:1.15;text-align:center;letter-spacing:0}
   .tg h2.tg-h-ico{display:flex;align-items:center;gap:8px}
   .tg h2 .tg-hl{background:linear-gradient(transparent 58%,rgba(246,211,122,.7) 58% 90%,transparent 90%)}
