@@ -111,3 +111,72 @@ function doodle(id: string, size = 44): string {
 
 /** Shared wobble filter; insert once into the page. */
 const TG_WOBBLE_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tg-wobble"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter><filter id="tg-inked"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.2"/></filter></svg>`;
+
+// ---------- handmade pottery (matches placeSetting() in web/src/art.ts) ----------
+const CLAY = "#c39463", RIM = "#a8754a", GLAZE = "#9dbf9a", GLAZE_DEEP = "#4e7457", GLAZE_PALE = "#b9d3b2", OAT = "#efe3c8";
+
+function potRng(seed: number): () => number {
+  let s = (seed * 9301 + 49297) % 233280;
+  return () => (s = (s * 9301 + 49297) % 233280) / 233280;
+}
+
+/** Lopsided closed shape: wobbly ellipse smoothed with Catmull-Rom. */
+function potBlob(cx: number, cy: number, rx: number, ry: number, rand: () => number, lumpiness = 0.06): string {
+  const n = 14, phase = rand() * Math.PI * 2, a1 = rand() * lumpiness, a2 = rand() * lumpiness;
+  const pts = Array.from({ length: n }, (_, i) => {
+    const t = (i / n) * Math.PI * 2;
+    const k = 1 + a1 * Math.sin(2 * t + phase) + a2 * Math.sin(3 * t - phase) + (rand() - 0.5) * lumpiness * 0.5;
+    return [cx + Math.cos(t) * rx * k, cy + Math.sin(t) * ry * k];
+  });
+  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d + "Z";
+}
+
+function potSpeckles(cx: number, cy: number, rx: number, ry: number, n: number, rand: () => number, color = "#5a4632"): string {
+  return Array.from({ length: n }, () => {
+    const t = rand() * Math.PI * 2, d = Math.sqrt(rand());
+    return `<circle cx="${(cx + Math.cos(t) * rx * d).toFixed(1)}" cy="${(cy + Math.sin(t) * ry * d).toFixed(1)}" r="${(0.5 + rand() * 0.9).toFixed(1)}" fill="${color}" opacity="${(0.25 + rand() * 0.35).toFixed(2)}"/>`;
+  }).join("");
+}
+
+let potCount = 0;
+/**
+ * Stoneware plate centred at (cx, cy): raw toasted clay rim with speckles, a pale
+ * green glaze that stops short of the rim and pools darker in the middle.
+ * `glaze=false` leaves a pale oat well so a doodle can sit on it.
+ */
+function potteryPlate(cx: number, cy: number, r: number, seed: number, glaze = true): string {
+  const rand = potRng(seed), id = `tgp${seed}_${potCount++}`;
+  const k = r / 47;
+  return `<defs>
+      <radialGradient id="${id}g" cx="50%" cy="48%" r="55%"><stop offset="0" stop-color="${GLAZE_DEEP}" stop-opacity=".85"/><stop offset=".45" stop-color="${GLAZE}"/><stop offset="1" stop-color="${GLAZE_PALE}"/></radialGradient>
+      <radialGradient id="${id}o" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="${OAT}"/></radialGradient>
+      <radialGradient id="${id}r" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="${RIM}"/><stop offset="1" stop-color="${CLAY}"/></radialGradient>
+    </defs>
+    <ellipse cx="${cx + 2 * k}" cy="${cy + 4 * k}" rx="${48 * k}" ry="${44 * k}" fill="#1f1c17" opacity=".08"/>
+    <path d="${potBlob(cx, cy, 47 * k, 44 * k, rand, 0.07)}" fill="url(#${id}r)" stroke="#1f1c17" stroke-width="1.8"/>
+    ${potSpeckles(cx, cy, 44 * k, 41 * k, 26, rand, "#5a3c22")}
+    <path d="${potBlob(cx + (rand() - 0.5) * 3 * k, cy - 2 * k, 38 * k, 35 * k, rand, 0.11)}" fill="url(#${id}${glaze ? "g" : "o"})" stroke="${GLAZE_DEEP}" stroke-width=".9" stroke-opacity=".5"/>
+    ${glaze ? `<path d="${potBlob(cx, cy - 1 * k, 24 * k, 22 * k, rand, 0.12)}" fill="none" stroke="${GLAZE_DEEP}" stroke-width="1.1" opacity=".45"/>` : ""}
+    ${potSpeckles(cx - k, cy - 2 * k, 34 * k, 31 * k, glaze ? 22 : 12, rand, glaze ? "#2f4a35" : "#8a6a4a")}
+    <path d="M${cx - 22 * k} ${cy - 16 * k} q${8 * k} ${-10 * k} ${20 * k} ${-10 * k}" fill="none" stroke="#fffdf6" stroke-width="${3 * k}" stroke-linecap="round" opacity=".55"/>`;
+}
+
+/** Chunky oat-glazed ceramic fork (left) and knife (right) for a plate at cx with radius r. */
+function potteryCutlery(cx: number, cy: number, r: number, seed: number): string {
+  const rand = potRng(seed + 11), k = r / 47;
+  const fx = cx - 70 * k, kx = cx + 64 * k, top = cy - 34 * k;
+  const sp = (x: number) => potSpeckles(x, cy + 10 * k, 2.5 * k, 20 * k, 6, rand);
+  return `<g stroke="#1f1c17" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" transform="translate(${fx} ${top}) scale(${k}) translate(-36 -43)">
+      <path d="M30 50 Q29 44 31 43 L32.5 62 M36 49 Q36 43 37 43 L37.5 62 M43 50 Q44 44 42 43 L41.5 62 M28.5 58 Q28 70 34 73 L33 118 Q36 122 39 118 L39 73 Q46 70 45 58 Z" fill="${OAT}"/>
+    </g>${sp(fx)}
+    <g stroke="#1f1c17" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" transform="translate(${kx} ${top}) scale(${k}) translate(-165 -48)">
+      <path d="M160 48 Q173 58 170 84 Q168 88 164 87 L163 118 Q166 123 169 118 L169 88" fill="${OAT}"/><path d="M160 48 Q158 70 163 87" fill="none"/>
+    </g>${sp(kx + 2 * k)}`;
+}
