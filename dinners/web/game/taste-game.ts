@@ -1,5 +1,5 @@
 // tors-bored.com taste game (vanilla TypeScript, no framework).
-// Build: tsc -p frontend  ->  public/taste-game.js
+// Build: cd web && npm run build  ->  public/js/taste-game.js (+ public/js/doodles.js, which must load first)
 // Runs after a reservation is saved. Each person in the party plays a short
 // round of playful questions; answers are POSTed to /api/taste and later fed
 // to the menu-brief API that helps tor build the menu.
@@ -10,7 +10,7 @@
 //   Pass { demo: true } to skip network calls (used for the preview).
 
 type Vote = "love" | "meh" | "nope";
-type Pair = [emoji: string, label: string];
+type Pair = [icon: string, label: string];
 interface Theme { keys: string[]; emoji: string; q: string; sub: string; opts: Pair[]; extra: Pair[] }
 interface Ingredient { id: string; emoji: string; name: string }
 interface Dessert { id: string; emoji: string; name: string }
@@ -35,34 +35,34 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
 (function () {
   // ---------- content (GUESS: tor should tune these) ----------
   const VIBES = [
-    { id: "cozy", emoji: "🧦", title: "Cozy Grandma", blurb: "Seconds. Thirds. Gravy on everything." },
-    { id: "street", emoji: "🦝", title: "Street Food Raccoon", blurb: "If it's on a stick, I'm in." },
-    { id: "fancy", emoji: "🎩", title: "Fancy Pants", blurb: "Tiny portions, big feelings, tweezers." },
-    { id: "mad", emoji: "🧪", title: "Mad Scientist", blurb: "Weird combos welcome. Foam me." },
+    { id: "cozy", emoji: "sock", title: "Cozy Grandma", blurb: "Seconds. Thirds. Gravy on everything." },
+    { id: "street", emoji: "raccoon", title: "Street Food Raccoon", blurb: "If it's on a stick, I'm in." },
+    { id: "fancy", emoji: "tophat", title: "Fancy Pants", blurb: "Tiny portions, big feelings, tweezers." },
+    { id: "mad", emoji: "flask", title: "Mad Scientist", blurb: "Weird combos welcome. Foam me." },
   ];
 
   const SPICE = [
-    { label: "Ketchup is spicy", emoji: "🥛" },
-    { label: "A gentle tingle", emoji: "🌶️" },
-    { label: "Bring the heat", emoji: "🌶️🌶️" },
-    { label: "Sweating, happy", emoji: "🌶️🌶️🌶️" },
-    { label: "I fear nothing", emoji: "🔥🐉🔥" },
+    { label: "Ketchup is spicy", icons: ["milk"] },
+    { label: "A gentle tingle", icons: ["chili"] },
+    { label: "Bring the heat", icons: ["chili", "chili"] },
+    { label: "Sweating, happy", icons: ["chili", "chili", "chili"] },
+    { label: "I fear nothing", icons: ["flame", "chili", "flame"] },
   ];
 
   // Divisive ingredients: the "Love it / Meh / Nope" round.
   const INGREDIENTS: Ingredient[] = [
-    { id: "cilantro", emoji: "🌿", name: "Cilantro" },
-    { id: "mushrooms", emoji: "🍄", name: "Mushrooms" },
-    { id: "blue-cheese", emoji: "🧀", name: "Blue cheese" },
-    { id: "olives", emoji: "🫒", name: "Olives" },
-    { id: "seafood", emoji: "🦐", name: "Shellfish" },
-    { id: "anchovies", emoji: "🐟", name: "Anchovies" },
-    { id: "eggplant", emoji: "🍆", name: "Eggplant" },
-    { id: "beets", emoji: "🟣", name: "Beets" },
-    { id: "coconut", emoji: "🥥", name: "Coconut" },
-    { id: "lamb", emoji: "🐑", name: "Lamb" },
-    { id: "tofu", emoji: "⬜", name: "Tofu" },
-    { id: "raw-onion", emoji: "🧅", name: "Raw onion" },
+    { id: "cilantro", emoji: "herb", name: "Cilantro" },
+    { id: "mushrooms", emoji: "mushroom", name: "Mushrooms" },
+    { id: "blue-cheese", emoji: "cheese", name: "Blue cheese" },
+    { id: "olives", emoji: "olive", name: "Olives" },
+    { id: "seafood", emoji: "shrimp", name: "Shellfish" },
+    { id: "anchovies", emoji: "fish", name: "Anchovies" },
+    { id: "eggplant", emoji: "eggplant", name: "Eggplant" },
+    { id: "beets", emoji: "beet", name: "Beets" },
+    { id: "coconut", emoji: "coconut", name: "Coconut" },
+    { id: "lamb", emoji: "sheep", name: "Lamb" },
+    { id: "tofu", emoji: "tofu", name: "Tofu" },
+    { id: "raw-onion", emoji: "onion", name: "Raw onion" },
   ];
 
   const ALLERGIES = ["Peanuts", "Tree nuts", "Shellfish", "Fish", "Dairy", "Eggs", "Gluten", "Soy", "Sesame"];
@@ -70,118 +70,128 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
 
   // Dessert duel: winner stays on, like a tiny bracket.
   const DESSERTS: Dessert[] = [
-    { id: "chocolate", emoji: "🍫", name: "Molten chocolate" },
-    { id: "fruit", emoji: "🍑", name: "Fruit tart" },
-    { id: "creamy", emoji: "🍮", name: "Custard & cream" },
-    { id: "cheese", emoji: "🧀", name: "Cheese plate" },
-    { id: "frozen", emoji: "🍨", name: "Something frozen" },
+    { id: "chocolate", emoji: "chocolate", name: "Molten chocolate" },
+    { id: "fruit", emoji: "pie", name: "Fruit tart" },
+    { id: "creamy", emoji: "flan", name: "Custard & cream" },
+    { id: "cheese", emoji: "cheese", name: "Cheese plate" },
+    { id: "frozen", emoji: "icecream", name: "Something frozen" },
   ];
 
   // One bonus round per theme, matched by keywords in the dinner's theme text.
   // `extra` adds theme-specific cards to the Love/Meh/Nope round.
   // GUESS: tor should rewrite these in their own voice.
   const THEMES: Theme[] = [
-    { keys: ["hot pot", "hotpot"], emoji: "🍲", q: "Pick your broth", sub: "The pot is bubbling. What's in it?",
-      opts: [["🌶️", "Numbing Sichuan mala"], ["🍄", "Mushroom & kombu"], ["🍅", "Tangy tomato"], ["🐔", "Silky chicken bone"]],
-      extra: [["🦪", "Fish balls"], ["🥩", "Thin-sliced beef"], ["🧆", "Fried tofu skin"]] },
-    { keys: ["dumpling"], emoji: "🥟", q: "Your dumpling destiny", sub: "If you were a dumpling, you'd be…",
-      opts: [["🥟", "Juicy pork & chive"], ["🥬", "Veggie & glass noodle"], ["🦐", "Shrimp har gow"], ["🧀", "Cheesy pierogi"]],
-      extra: [["🫚", "Ginger"], ["🥬", "Napa cabbage"], ["🧄", "Lots of garlic"]] },
-    { keys: ["potato", "spud", "tater"], emoji: "🥔", q: "Choose your spud form", sub: "A potato can be anything. Which one are you?",
-      opts: [["🍟", "Crispy & fried"], ["☁️", "Mashed, buttery cloud"], ["🔥", "Smashed & roasted"], ["🥧", "Layered gratin"]],
-      extra: [["🍠", "Sweet potato"], ["🥓", "Bacon bits"], ["🌿", "Chives & sour cream"]] },
-    { keys: ["stick", "skewer", "kebab"], emoji: "🍢", q: "What belongs on a stick?", sub: "Everything tastes better impaled. Pick one.",
-      opts: [["🍗", "Yakitori chicken"], ["🧀", "Halloumi & veg"], ["🍡", "Something sweet"], ["🌽", "Elote-style corn"]],
-      extra: [["🫑", "Peppers"], ["🍍", "Grilled pineapple"], ["🐙", "Octopus"]] },
-    { keys: ["breakfast", "brunch"], emoji: "🥞", q: "Breakfast for dinner: you are…", sub: "Pajamas optional.",
-      opts: [["🥞", "Team sweet (pancakes!)"], ["🍳", "Team savory (eggs!)"], ["🥯", "Bagel bar goblin"], ["🌯", "Breakfast burrito"]],
-      extra: [["🥓", "Bacon"], ["🫐", "Blueberries"], ["🍄", "Mushrooms on toast"]] },
-    { keys: ["sushi"], emoji: "🍣", q: "Your roll personality", sub: "You're rolling your own tonight. Go-to move?",
-      opts: [["🐟", "Classic raw fish"], ["🥑", "Veggie & avocado"], ["🍤", "Crunchy tempura"], ["🔥", "Seared & saucy"]],
-      extra: [["🐠", "Raw salmon"], ["🟢", "Wasabi"], ["🥒", "Pickled ginger"]] },
-    { keys: ["oyster", "aphrodis"], emoji: "🦪", q: "How do you like your oysters?", sub: "Or your love potion of choice.",
-      opts: [["🍋", "Raw with lemon"], ["🔥", "Grilled with butter"], ["🍤", "Fried & crispy"], ["🍫", "Skip them, give me chocolate"]],
-      extra: [["🍓", "Strawberries"], ["🌶️", "Chili"], ["🍯", "Honey"]] },
-    { keys: ["pi day", "pie", "π"], emoji: "🥧", q: "Pick your pie (3.14 times)", sub: "Sweet, savory, or both?",
-      opts: [["🍎", "Classic fruit pie"], ["🥩", "Meat pie / pot pie"], ["🍕", "Pizza pie, obviously"], ["🍋", "Lemon meringue"]],
-      extra: [["🍒", "Cherries"], ["🥧", "Flaky crust"], ["🍐", "Pears"]] },
-    { keys: ["rainbow", "heirloom"], emoji: "🌈", q: "Which color do you eat first?", sub: "Heirloom everything. Pick your hue.",
-      opts: [["🍅", "Red"], ["🥕", "Orange"], ["🥬", "Green"], ["🍆", "Purple"]],
-      extra: [["🍅", "Heirloom tomatoes"], ["🥕", "Rainbow carrots"], ["🥔", "Purple potatoes"]] },
+    { keys: ["hot pot", "hotpot"], emoji: "pot", q: "Pick your broth", sub: "The pot is bubbling. What's in it?",
+      opts: [["chili", "Numbing Sichuan mala"], ["mushroom", "Mushroom & kombu"], ["tomato", "Tangy tomato"], ["drumstick", "Silky chicken bone"]],
+      extra: [["dots", "Fish balls"], ["steak", "Thin-sliced beef"], ["tofu", "Fried tofu skin"]] },
+    { keys: ["dumpling"], emoji: "dumpling", q: "Your dumpling destiny", sub: "If you were a dumpling, you'd be…",
+      opts: [["dumpling", "Juicy pork & chive"], ["leaf", "Veggie & glass noodle"], ["shrimp", "Shrimp har gow"], ["cheese", "Cheesy pierogi"]],
+      extra: [["ginger", "Ginger"], ["leaf", "Napa cabbage"], ["garlic", "Lots of garlic"]] },
+    { keys: ["potato", "spud", "tater"], emoji: "potato", q: "Choose your spud form", sub: "A potato can be anything. Which one are you?",
+      opts: [["fries", "Crispy & fried"], ["cloud", "Mashed, buttery cloud"], ["flame", "Smashed & roasted"], ["pie", "Layered gratin"]],
+      extra: [["potato", "Sweet potato"], ["bacon", "Bacon bits"], ["herb", "Chives & sour cream"]] },
+    { keys: ["stick", "skewer", "kebab"], emoji: "skewer", q: "What belongs on a stick?", sub: "Everything tastes better impaled. Pick one.",
+      opts: [["drumstick", "Yakitori chicken"], ["cheese", "Halloumi & veg"], ["lollipop", "Something sweet"], ["corn", "Elote-style corn"]],
+      extra: [["pepper", "Peppers"], ["pineapple", "Grilled pineapple"], ["octopus", "Octopus"]] },
+    { keys: ["breakfast", "brunch"], emoji: "pancakes", q: "Breakfast for dinner: you are…", sub: "Pajamas optional.",
+      opts: [["pancakes", "Team sweet (pancakes!)"], ["egg", "Team savory (eggs!)"], ["bagel", "Bagel bar goblin"], ["burrito", "Breakfast burrito"]],
+      extra: [["bacon", "Bacon"], ["berries", "Blueberries"], ["mushroom", "Mushrooms on toast"]] },
+    { keys: ["sushi"], emoji: "sushi", q: "Your roll personality", sub: "You're rolling your own tonight. Go-to move?",
+      opts: [["fish", "Classic raw fish"], ["avocado", "Veggie & avocado"], ["shrimp", "Crunchy tempura"], ["flame", "Seared & saucy"]],
+      extra: [["fish", "Raw salmon"], ["leaf", "Wasabi"], ["ginger", "Pickled ginger"]] },
+    { keys: ["oyster", "aphrodis"], emoji: "oyster", q: "How do you like your oysters?", sub: "Or your love potion of choice.",
+      opts: [["lemon", "Raw with lemon"], ["flame", "Grilled with butter"], ["shrimp", "Fried & crispy"], ["chocolate", "Skip them, give me chocolate"]],
+      extra: [["strawberry", "Strawberries"], ["chili", "Chili"], ["honey", "Honey"]] },
+    { keys: ["pi day", "pie", "π"], emoji: "pie", q: "Pick your pie (3.14 times)", sub: "Sweet, savory, or both?",
+      opts: [["apple", "Classic fruit pie"], ["pie", "Meat pie / pot pie"], ["pizza", "Pizza pie, obviously"], ["lemon", "Lemon meringue"]],
+      extra: [["cherries", "Cherries"], ["pie", "Flaky crust"], ["pear", "Pears"]] },
+    { keys: ["rainbow", "heirloom"], emoji: "rainbow", q: "Which color do you eat first?", sub: "Heirloom everything. Pick your hue.",
+      opts: [["tomato", "Red"], ["carrot", "Orange"], ["leaf", "Green"], ["eggplant", "Purple"]],
+      extra: [["tomato", "Heirloom tomatoes"], ["carrot", "Rainbow carrots"], ["potato", "Purple potatoes"]] },
   ];
   const findTheme = (t?: string | null): Theme | null => { t = (t || "").toLowerCase(); return THEMES.find((x) => x.keys.some((k) => t.includes(k))) || null; };
 
   // House rules: tor cooks and pays. Guests can help and may bring a drink
   // or a fun household item, never a dish.
-  const HELP: Pair[] = [["👩‍🍳", "Put me to work, chef"], ["🍷", "I'll supervise with a drink"], ["🛋️", "Keep me out of the kitchen"]];
-  const BRING: Pair[] = [["🍾", "A beverage"], ["🪴", "A fun household item"], ["🎁", "Surprise!"], ["🙋", "Just my charming self"]];
+  const HELP: Pair[] = [["chefhat", "Put me to work, chef"], ["wine", "I'll supervise with a drink"], ["couch", "Keep me out of the kitchen"]];
+  const BRING: Pair[] = [["bottle", "A beverage"], ["plant", "A fun household item"], ["gift", "Surprise!"], ["heart", "Just my charming self"]];
 
-  // Scrapbook / hand-drawn look (GUESS at tor's reference sites, which were not
-  // reachable from the build machine): paper texture, wobbly ink borders,
-  // washi tape, watercolor blobs, handwritten type.
-  const FONTS = "https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap";
-  const PAPER = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .25 0 0 0 .09 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>');
+  // Garden scrapbook look: creme paper, olive ink, leaf-green washes, wobbly
+  // hand-drawn borders. Uses the site's self-hosted fonts and color tokens
+  // from public/styles.css, with fallbacks so the game still works alone.
+  const PAPER = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .4 0 0 0 0 .42 0 0 0 0 .25 0 0 0 .08 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>');
   const CSS = `
-  .tg{--tg-paper:#fbf4e6;--tg-ink:#2d2a26;--tg-mute:#6f665b;--tg-tomato:#d9573f;--tg-mustard:#e8b04a;--tg-sage:#8fae8b;--tg-sky:#8fb3cf;--tg-plum:#b07aa1;--tg-card:#fffdf7;
-      --tg-wob:255px 18px 225px 18px/18px 225px 18px 255px;
-      font-family:"Patrick Hand","Comic Neue","Segoe Print",cursive;font-size:1.12rem;color:var(--tg-ink);
-      background:url('${PAPER}'),radial-gradient(circle at 12% 8%,rgba(232,176,74,.28),transparent 32%),radial-gradient(circle at 92% 88%,rgba(143,174,139,.3),transparent 35%),radial-gradient(circle at 85% 12%,rgba(176,122,161,.18),transparent 28%),var(--tg-paper);
-      border:2.5px solid var(--tg-ink);border-radius:var(--tg-wob);box-shadow:5px 6px 0 rgba(45,42,38,.85);
-      padding:26px 20px 22px;max-width:560px;margin:0 auto;box-sizing:border-box;position:relative}
+  .tg{--g-paper:var(--paper,#f6f0dc);--g-card:var(--card,#fffbec);--g-ink:var(--ink,#1f1c17);--g-soft:var(--ink-soft,#6a6450);
+      --g-olive:var(--glaze,var(--olive,#4e7457));--g-olive-deep:var(--olive-deep,#3b5a43);--g-rim:var(--glaze-rim,#9b6b3c);--g-leaf:var(--leaf,#a8c47a);--g-mint:var(--mint,#d7e6b8);
+      --g-sage:var(--sage,#8fae6b);--g-marigold:var(--marigold,#efb43f);--g-blossom:var(--blossom,#e79aa9);--g-poppy:var(--poppy,#e0592f);
+      --g-lavender:var(--lavender,#a796c8);--g-sky:var(--sky,#9cc3cf);
+      --g-display:var(--display,"Caprasimo"),Georgia,serif;--g-hand:var(--hand,"Mansalva"),"Segoe Print",cursive;--g-body:var(--body,"Bricolage Grotesque"),system-ui,sans-serif;
+      --g-wob:255px 18px 225px 18px/18px 225px 18px 255px;
+      font-family:var(--g-body);font-size:1.02rem;line-height:1.45;color:var(--g-ink);
+      background:url('${PAPER}'),radial-gradient(circle at 10% 6%,rgba(168,196,122,.45),transparent 30%),radial-gradient(circle at 94% 90%,rgba(231,154,169,.3),transparent 32%),radial-gradient(circle at 88% 10%,rgba(239,180,63,.25),transparent 26%),radial-gradient(circle at 6% 94%,rgba(167,150,200,.22),transparent 28%),var(--g-paper);
+      border:2.5px solid var(--g-ink);border-radius:var(--g-wob);box-shadow:5px 6px 0 var(--g-rim);
+      padding:28px 20px 22px;max-width:560px;margin:0 auto;box-sizing:border-box;position:relative}
   .tg *{box-sizing:border-box}
   .tg::before{content:"";position:absolute;top:-12px;left:50%;width:120px;height:26px;transform:translateX(-50%) rotate(-3deg);
-      background:repeating-linear-gradient(45deg,rgba(217,87,63,.55) 0 8px,rgba(232,176,74,.55) 8px 16px);opacity:.85;border-radius:2px}
-  .tg h2{font-family:Caveat,cursive;font-weight:700;font-size:2.1rem;margin:.1em 0 .2em;line-height:1.05;transform:rotate(-1deg)}
-  .tg h2 .tg-hl{background:linear-gradient(transparent 55%,rgba(232,176,74,.55) 55% 88%,transparent 88%)}
-  .tg p{margin:.2em 0 .8em;color:var(--tg-mute)}
-  .tg .tg-top{display:flex;justify-content:space-between;align-items:center;font-family:Caveat,cursive;font-size:1.25rem;color:var(--tg-mute);margin-bottom:4px;gap:8px}
-  .tg .tg-bar{height:10px;border:2px solid var(--tg-ink);border-radius:20px 6px 18px 8px;overflow:hidden;margin-bottom:16px;background:var(--tg-card)}
-  .tg .tg-bar>i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--tg-tomato) 0 6px,#e5745e 6px 12px);transition:width .35s}
-  .tg .tg-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      background:repeating-linear-gradient(45deg,rgba(168,196,122,.8) 0 8px,rgba(215,230,184,.8) 8px 16px);border-radius:2px}
+  .tg h2{font-family:var(--g-display);font-weight:400;font-size:1.9rem;margin:.1em 0 .25em;line-height:1.08;letter-spacing:-.01em;color:var(--g-olive-deep)}
+  .tg h2.tg-script{font-family:var(--script,"Nothing You Could Do"),cursive;color:var(--wine,#9b2226);font-size:2.4rem;line-height:1.15;text-align:center;letter-spacing:0}
+  .tg h2.tg-h-ico{display:flex;align-items:center;gap:8px}
+  .tg h2 .tg-hl{background:linear-gradient(transparent 58%,rgba(168,196,122,.6) 58% 90%,transparent 90%)}
+  .tg p{margin:.2em 0 .8em;color:var(--g-soft)}
+  .tg .tg-ico{display:inline-flex;line-height:0;flex:none}
+  .tg .tg-ico-row{display:inline-flex;gap:2px;justify-content:center}
+  .tg .tg-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--g-hand);font-size:1.15rem;color:var(--g-soft);margin-bottom:4px;gap:8px}
+  .tg .tg-bar{height:11px;border:2px solid var(--g-ink);border-radius:20px 6px 18px 8px;overflow:hidden;margin-bottom:16px;background:var(--g-card)}
+  .tg .tg-bar>i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--g-leaf) 0 6px,var(--g-sage) 6px 12px);transition:width .35s}
+  .tg .tg-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
   .tg button{font:inherit;color:inherit;cursor:pointer}
-  .tg .tg-card{background:var(--tg-card);border:2px solid var(--tg-ink);border-radius:var(--tg-wob);padding:14px;text-align:left;box-shadow:3px 3px 0 var(--tg-ink);transition:transform .15s}
+  .tg .tg-card{background:var(--g-card);border:2px solid var(--g-ink);border-radius:var(--g-wob);padding:12px 14px 14px;text-align:left;box-shadow:3px 3px 0 var(--g-ink);transition:transform .15s,background .15s}
   .tg .tg-grid .tg-card:nth-child(odd){transform:rotate(-1.5deg)}
   .tg .tg-grid .tg-card:nth-child(even){transform:rotate(1.2deg)}
-  .tg .tg-card:hover{transform:rotate(0) translateY(-3px) scale(1.02)!important;background:#fff7e3}
-  .tg .tg-card.on{background:#fde7c0}
-  .tg .tg-card b{display:block;margin:.15em 0;font-family:Caveat,cursive;font-size:1.5rem;line-height:1}
-  .tg .tg-card small{color:var(--tg-mute);font-size:1rem}
-  .tg .tg-emoji{font-size:2.1rem;line-height:1}
-  .tg .tg-big{font-size:4.6rem;text-align:center;margin:6px auto 0;width:150px;height:150px;line-height:150px;border-radius:50%;
-      background:radial-gradient(circle,#fff 0 58%,transparent 59%),radial-gradient(circle,var(--tg-card) 0 70%,var(--tg-ink) 70.5% 72%,transparent 73%);filter:drop-shadow(3px 4px 0 rgba(45,42,38,.25))}
-  .tg .tg-name{text-align:center;font-family:Caveat,cursive;font-weight:700;font-size:2rem;margin:6px 0 12px}
+  .tg .tg-card:hover{transform:rotate(0) translateY(-3px)!important;background:var(--g-mint)}
+  .tg .tg-card.on{background:var(--g-mint)}
+  .tg .tg-card b{display:block;margin:.2em 0 .1em;font-family:var(--g-hand);font-weight:400;font-size:1.35rem;line-height:1.05}
+  .tg .tg-card small{color:var(--g-soft);font-size:.92rem;line-height:1.3;display:block}
+  .tg .tg-big{display:flex;align-items:center;justify-content:center;margin:6px auto 0;width:150px;height:150px;border-radius:50%;
+      background:radial-gradient(circle,var(--g-card) 0 66%,var(--g-ink) 67% 68.5%,var(--g-mint) 69.5% 100%);border:2px solid var(--g-ink)}
+  .tg .tg-name{text-align:center;font-family:var(--g-display);font-size:1.7rem;margin:8px 0 12px;color:var(--g-olive-deep)}
   .tg .tg-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-  .tg .tg-pill{border:2px solid var(--tg-ink);background:var(--tg-card);border-radius:20px 8px 22px 10px;padding:6px 14px;transform:rotate(-.6deg)}
+  .tg .tg-pill{font-family:var(--g-hand);font-size:1.15rem;border:2px solid var(--g-ink);background:var(--g-card);border-radius:20px 8px 22px 10px;padding:5px 14px;transform:rotate(-.6deg)}
   .tg .tg-pill:nth-child(even){transform:rotate(.8deg)}
-  .tg .tg-pill.on{background:var(--tg-tomato);color:#fff}
-  .tg .tg-vote{flex:1;min-width:92px;padding:12px 8px;border-radius:var(--tg-wob);border:2px solid var(--tg-ink);background:var(--tg-card);font-size:1.2rem;box-shadow:3px 3px 0 var(--tg-ink)}
-  .tg .tg-vote:active,.tg .tg-go:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--tg-ink)}
-  .tg .tg-vote.nope:hover{background:#f6d2c9}.tg .tg-vote.meh:hover{background:#efe6cf}.tg .tg-vote.love:hover{background:#d8e8d4}
-  .tg .tg-go{display:block;width:100%;margin-top:20px;padding:12px;border:2.5px solid var(--tg-ink);border-radius:var(--tg-wob);background:var(--tg-tomato);color:#fff;
-      font-family:Caveat,cursive;font-weight:700;font-size:1.7rem;box-shadow:4px 4px 0 var(--tg-ink)}
+  .tg .tg-pill-ico{display:inline-flex;align-items:center;gap:6px;padding:3px 14px 3px 6px}
+  .tg .tg-pill.on{background:var(--g-leaf)}
+  .tg .tg-vote{flex:1;min-width:92px;padding:10px 8px;border-radius:var(--g-wob);border:2px solid var(--g-ink);background:var(--g-card);font-family:var(--g-hand);font-weight:400;font-size:1.25rem;box-shadow:3px 3px 0 var(--g-ink);display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  .tg .tg-vote:active,.tg .tg-go:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--g-ink)}
+  .tg .tg-vote.nope:hover{background:#f6d6c8}.tg .tg-vote.meh:hover{background:#f3e7c4}.tg .tg-vote.love:hover{background:var(--g-mint)}
+  .tg .tg-go{display:block;width:100%;margin-top:20px;padding:12px;border:2.5px solid var(--g-ink);border-radius:var(--g-wob);background:var(--g-olive);color:var(--g-card);
+      font-family:var(--g-hand);font-weight:400;font-size:1.55rem;box-shadow:4px 4px 0 var(--g-ink)}
+  .tg .tg-go:hover{background:var(--g-olive-deep)}
   .tg .tg-go:disabled{opacity:.5;cursor:default}
-  .tg .tg-skip{background:none;border:0;color:var(--tg-mute);text-decoration:underline wavy;margin-top:10px;display:block;margin-inline:auto}
-  .tg input[type=range]{width:100%;accent-color:var(--tg-tomato)}
-  .tg input[type=text]{width:100%;padding:10px 4px;border:0;border-bottom:2px dashed var(--tg-ink);background:transparent;color:inherit;font:inherit;font-size:1.3rem;outline:none}
-  .tg input[type=text]:focus{border-bottom-style:solid}
-  .tg .tg-chili{font-size:2.6rem;text-align:center;min-height:3.2rem}
-  .tg .tg-chili-l{text-align:center;font-family:Caveat,cursive;font-size:1.7rem;margin-bottom:8px}
-  .tg .tg-duel{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
-  .tg .tg-duel .tg-card{text-align:center;padding:18px 10px}
+  .tg .tg-skip{background:none;border:0;color:var(--g-soft);font-family:var(--g-hand);font-size:1.1rem;text-decoration:underline wavy var(--g-sage);margin-top:10px;display:block;margin-inline:auto}
+  .tg input[type=range]{width:100%;accent-color:var(--g-olive)}
+  .tg input[type=text]{width:100%;padding:10px 4px;border:0;border-bottom:2px dashed var(--g-ink);background:transparent;color:inherit;font-family:var(--g-hand);font-size:1.35rem;outline:none}
+  .tg input[type=text]:focus{border-bottom-style:solid;border-color:var(--g-olive)}
+  .tg .tg-chili{display:flex;justify-content:center;min-height:60px}
+  .tg .tg-chili-l{text-align:center;font-family:var(--g-hand);font-weight:400;font-size:1.5rem;margin-bottom:8px}
+  .tg .tg-duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+  .tg .tg-duel .tg-card{text-align:center;padding:16px 10px;display:flex;flex-direction:column;align-items:center}
   .tg .tg-duel .tg-card:first-child{transform:rotate(-2deg)}.tg .tg-duel .tg-card:last-child{transform:rotate(2deg)}
-  .tg .tg-vs{font-family:Caveat,cursive;font-weight:700;font-size:2rem;color:var(--tg-tomato);transform:rotate(-8deg)}
-  .tg .tg-safe{background:#fff;border:2px dashed var(--tg-tomato);border-radius:14px 6px 16px 8px;padding:10px 12px;margin-bottom:6px}
+  .tg .tg-vs{font-family:var(--g-display);font-size:1.6rem;color:var(--g-poppy);transform:rotate(-8deg)}
+  .tg .tg-safe{background:var(--g-card);border:2px dashed var(--g-poppy);border-radius:14px 6px 16px 8px;padding:10px 12px;margin-bottom:6px}
   .tg .tg-place{display:block;width:100%;max-width:420px;margin:0 auto}
-  .tg .tg-tent{background:var(--tg-card);border:2px solid var(--tg-ink);border-radius:6px;box-shadow:3px 3px 0 var(--tg-ink);padding:12px 14px;margin:6px auto 4px;max-width:440px;transform:rotate(-1deg);position:relative}
-  .tg .tg-tent::after{content:"";position:absolute;top:-10px;right:18px;width:70px;height:20px;background:rgba(143,179,207,.6);transform:rotate(6deg)}
-  .tg .tg-tent dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px}
-  .tg .tg-tent dt{color:var(--tg-mute)}
+  .tg .tg-tent{background:var(--g-card);border:2px solid var(--g-ink);border-radius:6px;box-shadow:3px 3px 0 var(--g-ink);padding:12px 14px;margin:6px auto 4px;max-width:440px;transform:rotate(-1deg);position:relative;font-size:.98rem}
+  .tg .tg-tent::after{content:"";position:absolute;top:-10px;right:18px;width:70px;height:20px;background:rgba(231,154,169,.6);transform:rotate(6deg)}
+  .tg .tg-tent dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px}
+  .tg .tg-tent dt{color:var(--g-soft);font-family:var(--g-hand);font-size:1.08rem}
   .tg .tg-tent dd{margin:0}
-  .tg .tg-err{color:var(--tg-tomato)}
+  .tg .tg-err{color:var(--g-poppy)}
   @keyframes tg-pop{0%{transform:rotate(-2deg) scale(.9);opacity:0}100%{transform:none;opacity:1}}
   .tg .tg-step{animation:tg-pop .25s ease-out}
-  @media (max-width:420px){.tg h2{font-size:1.8rem}.tg .tg-grid{gap:10px}}
+  @media (prefers-reduced-motion:reduce){.tg .tg-step{animation:none}}
+  @media (max-width:420px){.tg h2{font-size:1.6rem}.tg .tg-grid{gap:10px}}
   `;
+
 
   function el(tag: string, attrs?: Record<string, any> | null, ...kids: Kid[]): HTMLElement {
     const n = document.createElement(tag);
@@ -193,6 +203,14 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
     for (const k of (kids as any[]).flat(Infinity)) if (k != null && k !== false) n.append(k instanceof Node ? k : document.createTextNode(String(k)));
     return n;
   }
+
+  /** A hand-drawn doodle element (see doodles.ts). */
+  function ico(id: string, size = 44, cls = "tg-ico"): HTMLElement {
+    const span = el("span", { class: cls });
+    span.innerHTML = doodle(id, size);
+    return span;
+  }
+  const spiceIcons = (lvl: number, size = 44) => el("span", { class: "tg-ico-row" }, SPICE[lvl].icons.map((i) => ico(i, size)));
 
   function newAnswers(): GameAnswers {
     return {
@@ -255,26 +273,28 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
     const esc = (t: string) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as Record<string, string>)[c]);
     wrap.innerHTML = `<svg class="tg-place" viewBox="0 0 420 250" role="img" aria-label="Place setting for ${esc(name)}" xmlns="${ns}">
       <defs><filter id="tg-wob"><feTurbulence baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>
-      <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#tg-wob)">
-        <ellipse cx="210" cy="150" rx="122" ry="20" fill="rgba(143,179,207,.25)" stroke="none"/>
-        <circle cx="210" cy="132" r="78" fill="#fffdf7"/>
-        <circle cx="210" cy="132" r="58" stroke-dasharray="2 7" stroke="#d9573f"/>
+      <g fill="none" style="stroke:${TG_INK}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#tg-wob)">
+        <ellipse cx="210" cy="150" rx="128" ry="22" fill="#d7e6b8" stroke="none"/>
+        <circle cx="210" cy="132" r="80" fill="#9b6b3c"/>
+        <circle cx="210" cy="132" r="72" fill="#4e7457" stroke="none"/>
+        <circle cx="210" cy="132" r="54" fill="#5d8566" stroke="none" opacity=".7"/>
         <path d="M100 70 v42 M92 70 v26 q8 10 16 0 v-26 M100 112 v95"/>
         <path d="M322 70 q14 30 0 62 v75"/>
-        <path d="M352 40 h30 l-4 44 q-11 12 -22 0 z" fill="rgba(232,176,74,.35)"/><path d="M367 88 v30 M355 120 h24"/>
-        <path d="M66 214 l20 -22 h86 l20 22 z" fill="#fde7c0"/>
+        <path d="M352 40 h30 l-4 44 q-11 12 -22 0 z" fill="#a8c47a" fill-opacity=".45"/><path d="M367 88 v30 M355 120 h24"/>
+        <path d="M60 220 l20 -24 h98 l20 24 z" fill="#efb43f" fill-opacity=".35"/>
+        <path d="M40 60 c6 -10 16 -10 18 0 M30 70 c4 -4 8 -4 10 0" stroke="#8fae6b"/>
       </g>
-      <text x="210" y="148" text-anchor="middle" font-size="46">${center}</text>
-      <text x="368" y="72" text-anchor="middle" font-size="18">${spice.slice(0, 2)}</text>
-      <text x="300" y="215" text-anchor="middle" font-size="26">${dessert}</text>
-      <text x="129" y="209" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="20" fill="currentColor">${esc(name).slice(0, 14)}</text>
+      ${center ? `<circle cx="210" cy="132" r="40" style="fill:${TG_CARD}"/><svg x="170" y="92" width="80" height="80" viewBox="0 0 48 48">${doodleInner(center)}</svg>` : ""}
+      ${spice ? `<svg x="350" y="48" width="34" height="34" viewBox="0 0 48 48">${doodleInner(spice)}</svg>` : ""}
+      ${dessert ? `<svg x="276" y="180" width="54" height="54" viewBox="0 0 48 48">${doodleInner(dessert)}</svg>` : ""}
+      <text x="129" y="214" text-anchor="middle" font-family="var(--hand, Mansalva), cursive" font-weight="400" font-size="22" style="fill:${TG_INK}">${esc(name).slice(0, 14)}</text>
     </svg>`;
     return wrap.firstElementChild!;
   }
 
   function mountTasteGame(root: HTMLElement, opts?: TasteGameOptions) {
     const o = { guestNames: ["You"], theme: null as string | null, demo: false, ...(opts || {}) } as Required<Pick<TasteGameOptions, "guestNames" | "demo">> & TasteGameOptions;
-    if (!document.getElementById("tg-css")) document.head.append(el("link", { rel: "stylesheet", href: FONTS }), el("style", { id: "tg-css" }, CSS));
+    if (!document.getElementById("tg-css")) { document.head.append(el("style", { id: "tg-css" }, CSS)); document.body.insertAdjacentHTML("beforeend", TG_WOBBLE_DEFS); }
 
     const box = el("div", { class: "tg" });
     root.replaceChildren(box);
@@ -305,9 +325,9 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
     const screens: Record<string, () => void> = {
       intro() {
         frame(
-          el("div", { class: "tg-big" }, "🍽️"),
-          el("h2", {}, isPlusOne() ? `Pass the phone to ${guest()}!` : `You're in, ${guest()}! Now the fun part.`),
-          el("p", {}, `A few quick rounds, about a minute. Your answers help tor cook up the menu${o.theme ? ` for “${o.theme}”` : ""}. No wrong answers, except lying about allergies.`),
+          el("div", { class: "tg-big" }, ico("plate", 110)),
+          isPlusOne() ? el("h2", {}, `Pass the phone to ${guest()}!`) : el("h2", { class: "tg-script" }, `you're in, ${guest()}!`),
+          el("p", {}, `Now the fun part: a few quick rounds, about a minute. Your answers help tor cook up the menu${o.theme ? ` for “${o.theme}”` : ""}. No wrong answers, except lying about allergies.`),
           el("button", { class: "tg-go", onclick: next }, "Let's play")
         );
       },
@@ -318,30 +338,30 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
           el("p", {}, "Who's sitting in your chair tonight?"),
           el("div", { class: "tg-grid" }, VIBES.map((v) =>
             el("button", { class: "tg-card" + (a.vibe === v.id ? " on" : ""), onclick: () => { a.vibe = v.id; next(); } },
-              el("div", { class: "tg-emoji" }, v.emoji), el("b", {}, v.title), el("small", {}, v.blurb))))
+              ico(v.emoji, 52), el("b", {}, v.title), el("small", {}, v.blurb))))
         );
       },
 
       theme() {
         const theme = themeRound!;
         frame(
-          el("h2", {}, `${theme.emoji} ${theme.q}`),
+          el("h2", { class: "tg-h-ico" }, ico(theme.emoji, 46), theme.q),
           el("p", {}, theme.sub),
-          el("div", { class: "tg-grid" }, theme.opts.map(([emoji, label]) =>
+          el("div", { class: "tg-grid" }, theme.opts.map(([icon, label]) =>
             el("button", { class: "tg-card" + (a.themePick === label ? " on" : ""), onclick: () => { a.themePick = label; next(); } },
-              el("div", { class: "tg-emoji" }, emoji), el("b", {}, label))))
+              ico(icon, 52), el("b", {}, label))))
         );
       },
 
       spice() {
-        const face = el("div", { class: "tg-chili" }, SPICE[a.spice].emoji);
+        const face = el("div", { class: "tg-chili" }, spiceIcons(a.spice, 56));
         const lab = el("div", { class: "tg-chili-l" }, SPICE[a.spice].label);
         frame(
           el("h2", {}, "The spice-o-meter"),
           el("p", {}, "Slide to your happy place."),
           face, lab,
           el("input", { type: "range", min: 0, max: 4, step: 1, value: a.spice, "aria-label": "Spice tolerance",
-            oninput: (e: Event) => { a.spice = +(e.target as HTMLInputElement).value; face.textContent = SPICE[a.spice].emoji; lab.textContent = SPICE[a.spice].label; } }),
+            oninput: (e: Event) => { a.spice = +(e.target as HTMLInputElement).value; face.replaceChildren(spiceIcons(a.spice, 56)); lab.textContent = SPICE[a.spice].label; } }),
           el("button", { class: "tg-go", onclick: next }, "Locked in")
         );
       },
@@ -356,12 +376,12 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
         frame(
           el("h2", {}, "Love it, meh, or nope?"),
           el("p", {}, `Rapid fire. ${ingIdx + 1} of ${deck.length}. Trust your gut.`),
-          el("div", { class: "tg-big" }, item.emoji),
+          el("div", { class: "tg-big" }, ico(item.emoji, 110)),
           el("div", { class: "tg-name" }, item.name),
           el("div", { class: "tg-row" },
-            el("button", { class: "tg-vote nope", onclick: () => vote("nope") }, "🙅 Nope"),
-            el("button", { class: "tg-vote meh", onclick: () => vote("meh") }, "🤷 Meh"),
-            el("button", { class: "tg-vote love", onclick: () => vote("love") }, "😍 Love it"))
+            el("button", { class: "tg-vote nope", onclick: () => vote("nope") }, ico("cross", 28), "Nope"),
+            el("button", { class: "tg-vote meh", onclick: () => vote("meh") }, ico("squiggle", 28), "Meh"),
+            el("button", { class: "tg-vote love", onclick: () => vote("love") }, ico("heart", 28), "Love it"))
         );
       },
 
@@ -376,7 +396,7 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
           return b;
         }));
         frame(
-          el("h2", {}, "Quick serious bit 🛟"),
+          el("h2", { class: "tg-h-ico" }, ico("lifebuoy", 46), "Quick serious bit"),
           el("div", { class: "tg-safe" },
             el("p", {}, "Allergies? tor treats these as hard rules."),
             chips(ALLERGIES, a.allergies),
@@ -398,7 +418,7 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
           if (duel.idx >= DESSERTS.length) { a.dessert = duel.champ.name; duel = null; next(); } else render();
         };
         const c = duel.champ, ch = DESSERTS[duel.idx];
-        const card = (d: Dessert) => el("button", { class: "tg-card", onclick: () => pick(d) }, el("div", { class: "tg-emoji" }, d.emoji), el("b", {}, d.name));
+        const card = (d: Dessert) => el("button", { class: "tg-card", onclick: () => pick(d) }, ico(d.emoji, 60), el("b", {}, d.name));
         frame(
           el("h2", {}, "Dessert duel"),
           el("p", {}, `Round ${duel.idx} of ${DESSERTS.length - 1}. Winner stays on.`),
@@ -418,8 +438,8 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
       },
 
       bring() {
-        const opts = (list: Pair[], key: "help" | "bringing") => el("div", { class: "tg-row" }, list.map(([emoji, label]) => {
-          const b = el("button", { class: "tg-pill" + (a[key] === label ? " on" : "") }, `${emoji} ${label}`);
+        const opts = (list: Pair[], key: "help" | "bringing") => el("div", { class: "tg-row" }, list.map(([icon, label]) => {
+          const b = el("button", { class: "tg-pill tg-pill-ico" + (a[key] === label ? " on" : "") }, ico(icon, 30), label);
           b.addEventListener("click", () => { a[key] = label; render(); });
           return b;
         }));
@@ -441,7 +461,7 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
         const vibe = VIBES.find((v) => v.id === p.vibe);
         const status = el("p", { role: "status" });
         const last = guestIdx >= o.guestNames.length - 1;
-        const btn = el("button", { class: "tg-go" }, last ? "Send to the chef 👩‍🍳" : `Send & pass to ${o.guestNames[guestIdx + 1]}`) as HTMLButtonElement;
+        const btn = el("button", { class: "tg-go" }, last ? "Send to the chef" : `Send & pass to ${o.guestNames[guestIdx + 1]}`) as HTMLButtonElement;
         btn.addEventListener("click", async () => {
           btn.disabled = true; status.className = ""; status.textContent = "Sending…";
           try {
@@ -455,10 +475,10 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
           }
         });
         const row = (k: string, v: string | null) => [el("dt", {}, k), el("dd", {}, v || "None")];
-        const dessertEmoji = (DESSERTS.find((d) => d.name === p.dessertPick) || {}).emoji || "🍽️";
+        const dessertIcon = DESSERTS.find((d) => d.name === p.dessertPick)?.emoji ?? "";
         frame(
           el("h2", {}, el("span", { class: "tg-hl" }, `${guest()}'s place setting`)),
-          placeSetting(guest(), vibe ? vibe.emoji : "🍽️", dessertEmoji, SPICE[p.spice].emoji),
+          placeSetting(guest(), vibe ? vibe.emoji : "", dessertIcon, SPICE[p.spice].icons[0]),
           el("div", { class: "tg-tent" }, el("dl", {},
             row("Spirit animal", vibe ? vibe.title : "Mystery"),
             themeRound ? row(themeRound.q, p.themePick) : null,
@@ -490,7 +510,7 @@ type Kid = Node | string | number | null | undefined | false | Kid[];
 
     function done() {
       box.replaceChildren(el("div", { class: "tg-step" },
-        el("div", { class: "tg-big" }, "🎉"),
+        el("div", { class: "tg-big" }, ico("party", 110)),
         el("h2", {}, "The chef has been briefed."),
         el("p", {}, o.guestNames.length > 1 ? "Everyone's taste cards are in. See you at the table!" : "Your taste card is in. See you at the table!")));
       if (typeof o.onDone === "function") o.onDone();
