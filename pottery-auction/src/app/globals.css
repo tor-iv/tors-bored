@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
-/* Garden look: self-hosted type shared with the dinners site (OFL, see /public/fonts). */
-@font-face { font-family: 'Caprasimo'; src: url('/fonts/caprasimo-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+/* Garden look: self-hosted type shared with the dinners site (OFL, see /public/fonts).
+   Mansalva for headings + the hand voice, Shantell Sans for reading text, Nothing You Could Do for script. */
 @font-face { font-family: 'Mansalva'; src: url('/fonts/mansalva-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Shantell Sans'; src: url('/fonts/shantell-sans-latin-full-normal.woff2') format('woff2'); font-weight: 300 800; font-display: swap; }
 @font-face { font-family: 'Nothing You Could Do'; src: url('/fonts/nothing-you-could-do-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Bricolage Grotesque'; src: url('/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
 
 @theme inline {
   --color-background: #FEFEFE;
@@ -105,41 +105,42 @@
 }
 
 [data-theme="garden"] {
-  /* garden dinner party palette, same as the dinners site */
-  --bg:              #fffbec;   /* card stock */
-  --bg-well:         #f6f0dc;   /* creme paper */
+  /* neutrals + pastels, same as the dinners site; glaze green and poppy are small highlights only */
+  --bg:              #fffdf6;   /* card */
+  --bg-well:         #fbf6e9;   /* paper */
   --ink:             #1f1c17;
   --ink-muted:       #625c4b;
-  --accent:          #1f1c17;   /* actions read in ink; glaze is a small highlight only */
+  --accent:          #1f1c17;   /* actions read in ink */
   --accent-hover:    #9b2226;
   --accent-light:    #fbeab0;
-  --butter:          #f8dc7a;   /* buttons, like the dinners site */
-  --pink:            #f6b9c4;
-  --sky-soft:        #bfdbe6;
-  --border:          #cfc5a3;
-  --error:           #9b2226;   /* wine red script */
+  --butter:          #f8dc7a;   /* buttons */
+  --pink:            #f6b9c4;   /* main call to action */
+  --sky:             #b9dbe6;
+  --lavender:        #c9bde3;
+  --mint:            #d7e6b8;
+  --border:          #d6cdb2;
+  --error:           #9b2226;
   --success:         #4e7457;
   --paper-highlight: #ffffff;
   --stamp-blue:      #4e7457;
-  --glaze:           #4e7457;
+  --glaze:           #4e7457;   /* tor's plate glaze, highlight only */
   --glaze-rim:       #9b6b3c;   /* toasted brown rim */
-  --wine:            #9b2226;
+  --wine:            #9b2226;   /* script headlines */
   --poppy:           #e0592f;   /* the one warm doodle accent */
-  --leaf:            #a8c47a;
-  --mint:            #d7e6b8;
-  --sage:            #8fae6b;
-  --marigold:        #efb43f;
-  --blossom:         #e79aa9;
-  --lavender:        #a796c8;
   --hand:            'Mansalva', 'Comic Sans MS', cursive;
-  --display-face:    'Caprasimo', Georgia, serif;
-  --script:          'Nothing You Could Do', 'Mansalva', cursive;
-  --font-display:    'Bricolage Grotesque', system-ui, sans-serif;
-  --font-body:       'Bricolage Grotesque', system-ui, sans-serif;
+  --display-face:    'Mansalva', 'Comic Sans MS', cursive;
+  --script:          'Nothing You Could Do', cursive;
+  --font-display:    'Shantell Sans', system-ui, sans-serif;
+  --font-body:       'Shantell Sans', system-ui, sans-serif;
   --font-stamp:      var(--hand);
   --font-thermal:    var(--hand);
   --font-caption:    var(--script);
   --wobbly:          255px 15px 225px 15px / 15px 225px 15px 255px;
+  /* washi tape, copied from dinners/public/styles.css (torn edges; use with mix-blend-mode: multiply) */
+  --tape-pink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 30' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='p' width='9' height='9' patternUnits='userSpaceOnUse' patternTransform='rotate%2845%29'%3E%3Crect width='4' height='9' fill='white' opacity='.45'/%3E%3C/pattern%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 0'/%3E%3CfeComposite in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3C/defs%3E%3Cpolygon points='0.9,0.0 1.6,2.7 0.3,5.5 3.7,8.8 3.1,12.9 2.1,15.9 0.7,18.9 0.9,21.6 3.3,26.0 2.4,30.0 24.0,30.0 48.0,29.3 72.0,29.8 96.0,29.9 120.0,29.7 129.2,30.0 127.5,26.9 126.6,22.9 129.7,18.7 127.3,14.9 129.3,11.4 129.6,8.0 126.5,3.6 128.8,0.0 128.3,0.0 106.0,0.5 82.0,0.3 58.0,0.4 34.0,0.7 10.0,0.7' fill='%23f2a3b3' fill-opacity='0.62'/%3E%3Cpolygon points='0.9,0.0 1.6,2.7 0.3,5.5 3.7,8.8 3.1,12.9 2.1,15.9 0.7,18.9 0.9,21.6 3.3,26.0 2.4,30.0 24.0,30.0 48.0,29.3 72.0,29.8 96.0,29.9 120.0,29.7 129.2,30.0 127.5,26.9 126.6,22.9 129.7,18.7 127.3,14.9 129.3,11.4 129.6,8.0 126.5,3.6 128.8,0.0 128.3,0.0 106.0,0.5 82.0,0.3 58.0,0.4 34.0,0.7 10.0,0.7' fill='url%28%23p%29'/%3E%3Cpolygon points='0.9,0.0 1.6,2.7 0.3,5.5 3.7,8.8 3.1,12.9 2.1,15.9 0.7,18.9 0.9,21.6 3.3,26.0 2.4,30.0 24.0,30.0 48.0,29.3 72.0,29.8 96.0,29.9 120.0,29.7 129.2,30.0 127.5,26.9 126.6,22.9 129.7,18.7 127.3,14.9 129.3,11.4 129.6,8.0 126.5,3.6 128.8,0.0 128.3,0.0 106.0,0.5 82.0,0.3 58.0,0.4 34.0,0.7 10.0,0.7' fill='%23f2a3b3' filter='url%28%23f%29'/%3E%3Cpath d='M4 2.5 H126' stroke='white' stroke-opacity='.35'/%3E%3C/svg%3E");
+  --tape-butter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 30' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='p' width='10' height='10' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='5' cy='5' r='1.6' fill='white' opacity='.7'/%3E%3C/pattern%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 0'/%3E%3CfeComposite in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3C/defs%3E%3Cpolygon points='0.2,0.0 1.1,3.8 1.9,7.3 4.0,10.5 1.7,13.4 2.5,16.3 1.4,19.4 1.3,23.4 3.6,27.0 0.2,29.7 2.3,30.0 24.0,29.9 48.0,30.0 72.0,30.0 96.0,29.7 120.0,29.2 127.5,30.0 128.7,27.0 128.2,24.2 127.2,21.6 126.2,17.3 126.2,13.3 128.8,10.8 126.9,6.4 126.2,3.0 127.5,0.0 106.0,0.3 82.0,0.1 58.0,0.4 34.0,0.2 10.0,0.2' fill='%23f3cf5e' fill-opacity='0.62'/%3E%3Cpolygon points='0.2,0.0 1.1,3.8 1.9,7.3 4.0,10.5 1.7,13.4 2.5,16.3 1.4,19.4 1.3,23.4 3.6,27.0 0.2,29.7 2.3,30.0 24.0,29.9 48.0,30.0 72.0,30.0 96.0,29.7 120.0,29.2 127.5,30.0 128.7,27.0 128.2,24.2 127.2,21.6 126.2,17.3 126.2,13.3 128.8,10.8 126.9,6.4 126.2,3.0 127.5,0.0 106.0,0.3 82.0,0.1 58.0,0.4 34.0,0.2 10.0,0.2' fill='url%28%23p%29'/%3E%3Cpolygon points='0.2,0.0 1.1,3.8 1.9,7.3 4.0,10.5 1.7,13.4 2.5,16.3 1.4,19.4 1.3,23.4 3.6,27.0 0.2,29.7 2.3,30.0 24.0,29.9 48.0,30.0 72.0,30.0 96.0,29.7 120.0,29.2 127.5,30.0 128.7,27.0 128.2,24.2 127.2,21.6 126.2,17.3 126.2,13.3 128.8,10.8 126.9,6.4 126.2,3.0 127.5,0.0 106.0,0.3 82.0,0.1 58.0,0.4 34.0,0.2 10.0,0.2' fill='%23f3cf5e' filter='url%28%23f%29'/%3E%3Cpath d='M4 2.5 H126' stroke='white' stroke-opacity='.35'/%3E%3C/svg%3E");
+  --tape-mint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 30' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='p' width='8' height='8' patternUnits='userSpaceOnUse'%3E%3Cpath d='M8 0H0V8' fill='none' stroke='white' stroke-opacity='.5'/%3E%3C/pattern%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 0'/%3E%3CfeComposite in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3C/defs%3E%3Cpolygon points='3.1,0.0 1.2,3.2 3.9,5.9 0.8,9.3 0.2,11.9 2.7,14.7 0.2,17.5 1.0,21.0 0.5,25.5 3.1,29.1 3.0,30.0 24.0,29.3 48.0,29.3 72.0,29.3 96.0,29.8 120.0,29.9 128.1,30.0 128.4,27.0 128.3,24.4 126.4,21.4 128.0,17.3 129.0,14.7 129.2,11.7 126.5,8.8 129.8,6.0 127.7,1.6 128.8,0.0 106.0,0.4 82.0,0.6 58.0,0.6 34.0,0.5 10.0,0.7' fill='%23a9cf9b' fill-opacity='0.62'/%3E%3Cpolygon points='3.1,0.0 1.2,3.2 3.9,5.9 0.8,9.3 0.2,11.9 2.7,14.7 0.2,17.5 1.0,21.0 0.5,25.5 3.1,29.1 3.0,30.0 24.0,29.3 48.0,29.3 72.0,29.3 96.0,29.8 120.0,29.9 128.1,30.0 128.4,27.0 128.3,24.4 126.4,21.4 128.0,17.3 129.0,14.7 129.2,11.7 126.5,8.8 129.8,6.0 127.7,1.6 128.8,0.0 106.0,0.4 82.0,0.6 58.0,0.6 34.0,0.5 10.0,0.7' fill='url%28%23p%29'/%3E%3Cpolygon points='3.1,0.0 1.2,3.2 3.9,5.9 0.8,9.3 0.2,11.9 2.7,14.7 0.2,17.5 1.0,21.0 0.5,25.5 3.1,29.1 3.0,30.0 24.0,29.3 48.0,29.3 72.0,29.3 96.0,29.8 120.0,29.9 128.1,30.0 128.4,27.0 128.3,24.4 126.4,21.4 128.0,17.3 129.0,14.7 129.2,11.7 126.5,8.8 129.8,6.0 127.7,1.6 128.8,0.0 106.0,0.4 82.0,0.6 58.0,0.6 34.0,0.5 10.0,0.7' fill='%23a9cf9b' filter='url%28%23f%29'/%3E%3Cpath d='M4 2.5 H126' stroke='white' stroke-opacity='.35'/%3E%3C/svg%3E");
+  --tape-sky: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 30' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 0'/%3E%3CfeComposite in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3C/defs%3E%3Cpolygon points='1.3,0.0 3.2,3.8 3.3,7.6 2.6,11.2 1.1,15.0 3.8,19.4 3.9,22.0 2.7,26.4 3.6,29.0 2.9,30.0 24.0,30.0 48.0,30.0 72.0,29.6 96.0,29.6 120.0,29.4 127.3,30.0 129.3,27.4 127.7,23.6 126.3,19.6 130.0,16.7 129.9,12.3 129.5,8.1 126.9,4.0 128.3,0.0 106.0,0.7 82.0,0.3 58.0,0.5 34.0,0.2 10.0,0.7' fill='%239ccbdc' fill-opacity='0.55'/%3E%3Cpolygon points='1.3,0.0 3.2,3.8 3.3,7.6 2.6,11.2 1.1,15.0 3.8,19.4 3.9,22.0 2.7,26.4 3.6,29.0 2.9,30.0 24.0,30.0 48.0,30.0 72.0,29.6 96.0,29.6 120.0,29.4 127.3,30.0 129.3,27.4 127.7,23.6 126.3,19.6 130.0,16.7 129.9,12.3 129.5,8.1 126.9,4.0 128.3,0.0 106.0,0.7 82.0,0.3 58.0,0.5 34.0,0.2 10.0,0.7' fill='%239ccbdc' filter='url%28%23f%29'/%3E%3Cpath d='M4 2.5 H126' stroke='white' stroke-opacity='.35'/%3E%3C/svg%3E");
 }
 
 /* Apply semantic token vars as body defaults when a theme is set */
@@ -1056,15 +1057,17 @@ html {
 
 [data-theme="garden"] body {
   font-family: var(--font-body);
+  font-variation-settings: 'INFM' 35, 'BNCE' 0;
   font-size: 16px;
   line-height: 1.55;
   background-color: var(--bg-well);
   /* watercolor blooms + paper grain */
   background-image:
-    radial-gradient(40vmax 30vmax at 8% 4%, color-mix(in srgb, var(--leaf) 35%, transparent), transparent 70%),
-    radial-gradient(35vmax 30vmax at 95% 20%, color-mix(in srgb, var(--blossom) 26%, transparent), transparent 70%),
-    radial-gradient(40vmax 35vmax at 80% 100%, color-mix(in srgb, var(--marigold) 24%, transparent), transparent 70%),
-    radial-gradient(30vmax 30vmax at 0% 90%, color-mix(in srgb, var(--sage) 35%, transparent), transparent 70%),
+    radial-gradient(40vmax 30vmax at 8% 4%, color-mix(in srgb, var(--butter) 30%, transparent), transparent 70%),
+    radial-gradient(35vmax 30vmax at 95% 20%, color-mix(in srgb, var(--pink) 30%, transparent), transparent 70%),
+    radial-gradient(40vmax 35vmax at 80% 100%, color-mix(in srgb, var(--butter) 26%, transparent), transparent 70%),
+    radial-gradient(30vmax 30vmax at 0% 90%, color-mix(in srgb, var(--sky) 30%, transparent), transparent 70%),
+    radial-gradient(25vmax 20vmax at 55% 55%, color-mix(in srgb, var(--lavender) 14%, transparent), transparent 70%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-attachment: fixed;
 }
@@ -1072,7 +1075,7 @@ html {
 [data-theme="garden"] h4, [data-theme="garden"] h5, [data-theme="garden"] h6 {
   font-family: var(--display-face);
   font-weight: 400;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 [data-theme="garden"] .font-mono { font-family: var(--font-body); }
 [data-theme="garden"] .receipt-price { font-variant-numeric: tabular-nums; }
@@ -1110,9 +1113,9 @@ html {
   height: 28px;
   z-index: 2;
   transform: translateX(-50%) rotate(-3deg);
-  mix-blend-mode: normal;
-  background: repeating-linear-gradient(45deg, rgba(246,185,196,.6) 0 8px, rgba(255,240,243,.75) 8px 16px);
-  box-shadow: 0 1px 2px rgba(0,0,0,.08);
+  background: var(--tape-pink) center / 100% 100% no-repeat;
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 1px .5px rgba(31,28,23,.12));
 }
 @media (max-width: 560px) {
   [data-theme="garden"] .receipt-strip { padding: 28px 10px 60px; }
@@ -1128,15 +1131,17 @@ html {
   color: var(--ink);
   display: inline-block;
   transform: rotate(-2deg);
+  filter: url(#inked);
 }
-.garden-logo span { color: var(--glaze); }
+.garden-logo span { color: var(--poppy); }
 .garden-hero { position: relative; text-align: center; padding: 34px 0 6px; }
 .garden-hero h1 {
   font-family: var(--display-face);
   font-size: clamp(38px, 7vw, 64px);
   line-height: .98;
   margin: 0;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
+  filter: url(#inked);
 }
 .garden-hero h1 em {
   font-family: var(--script);
@@ -1156,7 +1161,7 @@ html {
   max-width: 30ch;
   line-height: 1.25;
 }
-.garden-swash { display: block; margin: 8px auto 0; width: min(240px, 60%); color: var(--leaf); }
+.garden-swash { display: block; margin: 8px auto 0; width: min(240px, 60%); color: var(--pink); }
 .garden-doodle { position: absolute; pointer-events: none; }
 .garden-doodle--vase { width: 78px; left: -4px; top: 20px; transform: rotate(-7deg); }
 .garden-doodle--bowls { width: 92px; right: -2px; top: 18px; transform: rotate(6deg); }
@@ -1223,11 +1228,11 @@ html {
   padding: 0 0 12px;
   align-items: flex-end;
   font-family: var(--display-face);
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 400;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   text-transform: lowercase;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 12' preserveAspectRatio='none' fill='none' stroke='%23a8c47a' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M3 7 C60 2 110 11 160 6 S260 3 297 7'/%3E%3C/svg%3E") left bottom / 100% 10px no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 12' preserveAspectRatio='none' fill='none' stroke='%23f6b9c4' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M3 7 C60 2 110 11 160 6 S260 3 297 7'/%3E%3C/svg%3E") left bottom / 100% 10px no-repeat;
 }
 [data-theme="garden"] .receipt-section-bar-count {
   font-family: var(--hand);
@@ -1260,8 +1265,8 @@ html {
   width: 46%;
   height: 14px;
   transform: translateX(-50%) rotate(3deg);
-  mix-blend-mode: normal;
-  background: repeating-linear-gradient(90deg, rgba(248,220,122,.6) 0 5px, rgba(255,255,255,.45) 5px 10px);
+  mix-blend-mode: multiply;
+  background: var(--tape-butter) center / 100% 100% no-repeat;
 }
 [data-theme="garden"] .receipt-polaroid-caption { font-family: var(--script); font-size: 15px; }
 
@@ -1314,6 +1319,9 @@ html {
 [data-theme="garden"] .receipt-action-btn:active,
 [data-theme="garden"] button.font-mono:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 [data-theme="garden"] .receipt-action-btn:disabled { opacity: .45; transform: none; }
+/* the main call to action (bid / buy) is pink, like .btn.red on the dinners site */
+[data-theme="garden"] .receipt-action-btn,
+[data-theme="garden"] .receipt-action-btn:hover { background: var(--pink); }
 /* secondary / ghost / danger variants of <Button> */
 [data-theme="garden"] button.font-mono.text-\[var\(--ink-muted\)\] { background: var(--bg); }
 [data-theme="garden"] button.font-mono.text-\[var\(--error\)\] { background: var(--bg); color: var(--wine); border-color: var(--wine); box-shadow: 3px 4px 0 var(--wine); }
@@ -1367,7 +1375,8 @@ html {
   width: 110px;
   height: 26px;
   transform: translateX(-50%) rotate(-3deg);
-  background: repeating-linear-gradient(90deg, rgba(239,180,63,.5) 0 6px, rgba(255,255,255,.4) 6px 12px);
+  background: var(--tape-mint) center / 100% 100% no-repeat;
+  mix-blend-mode: multiply;
 }
 
 /* ── Footer + theme switch ───────────────────────────────────────────────── */
