@@ -1,10 +1,19 @@
 import Barcode from './Barcode';
+import { SprigDoodle } from '@/components/theme/garden/GardenDoodles';
 
 /** Bottom-of-paper chrome shared by every receipt page. */
 export default function ReceiptFooterChrome({ barcodeSeed }: { barcodeSeed: string }) {
   return (
+    <>
+    <div className="garden-only garden-footer">
+      <SprigDoodle className="garden-footer-sprig" />
+      <div>thank you for giving a pot a home</div>
+      <div className="garden-footer-small">
+        made with clay &amp; boredom in brooklyn · tors-bored.com · © {new Date().getFullYear()}
+      </div>
+    </div>
     <div
-      className="text-center"
+      className="text-center receipt-only"
       style={{ marginTop: 28, paddingTop: 16, borderTop: '1px dashed var(--border)' }}
     >
       <div style={{ fontFamily: 'var(--font-stamp), serif', fontSize: 14, letterSpacing: 1 }}>
@@ -34,5 +43,6 @@ export default function ReceiptFooterChrome({ barcodeSeed }: { barcodeSeed: stri
         KEEP YOUR RECEIPT
       </div>
     </div>
+    </>
   );
 }

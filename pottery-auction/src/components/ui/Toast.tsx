@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useTheme } from '@/contexts/ThemeContext';
+import { useTheme, isPaperTheme } from '@/contexts/ThemeContext';
 type ToastIntent = 'success' | 'error' | 'info';
 
 interface ToastProps {
@@ -83,7 +83,7 @@ export default function Toast({
           exit={{ opacity: 0, y: 40 }}
           className="fixed bottom-20 left-1/2 -translate-x-1/2 z-[100]"
         >
-          {theme === 'receipt' ? (
+          {isPaperTheme(theme) ? (
             <div
               className="font-mono text-[0.875rem] px-4 py-2 border border-[var(--border)] bg-[var(--bg)]"
               style={{

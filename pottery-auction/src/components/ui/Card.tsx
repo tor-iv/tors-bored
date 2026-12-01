@@ -26,7 +26,7 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
   ({ variant, className = '', children, ...props }, ref) => {
     const { theme } = useTheme();
     return (
-      <div ref={ref} className={`${cardVariants({ theme, variant })} ${className}`} {...props}>
+      <div ref={ref} className={`${cardVariants({ theme: theme === 'garden' ? 'receipt' : theme, variant })} ${className}`} {...props}>
         {children}
       </div>
     );

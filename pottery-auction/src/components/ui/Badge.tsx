@@ -1,7 +1,7 @@
 'use client';
 
 import { type ReactNode } from 'react';
-import { useTheme } from '@/contexts/ThemeContext';
+import { useTheme, isPaperTheme } from '@/contexts/ThemeContext';
 
 type BadgeIntent = 'current' | 'outbid' | 'won' | 'error' | 'info' | 'new';
 
@@ -23,7 +23,7 @@ const RECEIPT_COLORS: Record<BadgeIntent, string> = {
 export default function Badge({ intent = 'info', children, className = '' }: BadgeProps) {
   const { theme } = useTheme();
 
-  if (theme === 'receipt') {
+  if (isPaperTheme(theme)) {
     const color = RECEIPT_COLORS[intent];
     const bold = intent === 'won' || intent === 'current';
     return (

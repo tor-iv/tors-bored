@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* Garden look: self-hosted type shared with the dinners site (OFL, see /public/fonts).
+   Mansalva for headings + the hand voice, Shantell Sans for reading text, Nothing You Could Do for script. */
+@font-face { font-family: 'Mansalva'; src: url('/fonts/mansalva-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Shantell Sans'; src: url('/fonts/shantell-sans-latin-full-normal.woff2') format('woff2'); font-weight: 300 800; font-display: swap; }
+@font-face { font-family: 'Nothing You Could Do'; src: url('/fonts/nothing-you-could-do-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+
 @theme inline {
   --color-background: #FEFEFE;
   --color-foreground: #36454F;
@@ -96,6 +102,47 @@
   --font-stamp:      var(--font-typewriter);
   --font-thermal:    var(--font-vt323), 'VT323', 'Courier New', monospace;
   --font-caption:    var(--font-handwriting);
+}
+
+[data-theme="garden"] {
+  /* Same palette as the dinners site: cream paper and black ink; butter, pink and mint as
+     the three pastels; tor's green plate glaze with its toasted rim, wine red script and one
+     poppy accent. Every colour is opaque and flat: no gradients, washes, blends or filters. */
+  --bg:              #fffdf7;   /* card */
+  --bg-well:         #fbf6ea;   /* page paper */
+  --linen:           #efe6d2;   /* flat offset shadows */
+  --ink:             #1f1c17;
+  --ink-muted:       #5f584a;
+  --accent:          #1f1c17;
+  --accent-hover:    #9b2226;
+  --accent-light:    #efe6d2;
+  --border:          #d3c7ae;
+  --error:           #9b2226;
+  --success:         #4e7457;
+  --paper-highlight: #fffdf7;
+  --stamp-blue:      #4e7457;
+  --wine:            #9b2226;   /* script headlines, logo accent */
+  --glaze:           #4e7457;   /* green plate glaze */
+  --glaze-rim:       #9b6b3c;   /* toasted rim */
+  --vermilion:       #e0592f;   /* the one doodle accent */
+  --oat:             #efe3c8;
+  --butter:          #f7d774;   /* buttons */
+  --pink:            #f4b6c2;   /* main call to action */
+  --pink-light:      #fbe1e6;
+  --mint:            #cfe3c1;
+  /* flat three-tone gingham, same as the dinners tablecloth */
+  --gingham: conic-gradient(var(--pink-light) 0 25%, var(--bg) 0 50%, var(--pink-light) 0 75%, var(--pink) 0) 0 0 / 36px 36px;
+  --hand:            'Mansalva', 'Comic Sans MS', cursive;
+  --display-face:    'Mansalva', 'Comic Sans MS', cursive;
+  --script:          'Nothing You Could Do', cursive;
+  --font-display:    'Shantell Sans', system-ui, sans-serif;
+  --font-body:       'Shantell Sans', system-ui, sans-serif;
+  --font-stamp:      var(--hand);
+  --font-thermal:    var(--hand);
+  --font-caption:    var(--script);
+  --wobbly:          255px 15px 225px 15px / 15px 225px 15px 255px;
+  /* torn ends for flat washi tape strips */
+  --torn: polygon(0 8%, 3% 0, 97% 4%, 100% 0, 98% 30%, 100% 55%, 97% 78%, 100% 100%, 4% 96%, 0 100%, 2% 70%, 0 45%, 3% 22%);
 }
 
 /* Apply semantic token vars as body defaults when a theme is set */
@@ -1000,4 +1047,363 @@ html {
 [data-theme="receipt"] :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+
+/* ================================================
+   GARDEN THEME (default)
+   Reuses the receipt page structure (same components, same DOM) and
+   reskins it as a scrapbook page: creme card stock, washi tape, black-ink
+   doodles, glaze green with a toasted rim, one wine-red script accent.
+   Design source of truth: the dinners site (dinners/public/styles.css).
+   ================================================ */
+
+[data-theme="garden"] body {
+  font-family: var(--font-body);
+  font-variation-settings: 'INFM' 35, 'BNCE' 0;
+  font-size: 16px;
+  line-height: 1.55;
+  background: var(--bg-well);
+}
+[data-theme="garden"] h1, [data-theme="garden"] h2, [data-theme="garden"] h3,
+[data-theme="garden"] h4, [data-theme="garden"] h5, [data-theme="garden"] h6 {
+  font-family: var(--display-face);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+[data-theme="garden"] .font-mono { font-family: var(--font-body); }
+[data-theme="garden"] .receipt-price { font-variant-numeric: tabular-nums; }
+[data-theme="garden"] :focus-visible { outline: 2px dashed var(--glaze); outline-offset: 3px; }
+[data-theme="garden"] ::selection { background: var(--pink-light); }
+
+/* Show one variant of shared chrome per theme */
+.garden-only { display: none; }
+[data-theme="garden"] .garden-only { display: block; }
+[data-theme="garden"] .receipt-only,
+[data-theme="garden"] .receipt-barcode,
+[data-theme="garden"] .receipt-tear::after,
+[data-theme="garden"] .receipt-edge-top,
+[data-theme="garden"] .receipt-edge-bottom { display: none; }
+
+/* ── The page: a sheet of card stock taped to the board ─────────────────── */
+[data-theme="garden"] .receipt-strip { padding: 40px 16px 72px; font-family: var(--font-body); }
+[data-theme="garden"] .receipt-strip-paper {
+  max-width: min(760px, 100%);
+  filter: none;
+  animation: none;
+}
+[data-theme="garden"] .receipt-strip-content {
+  background: var(--bg);
+  padding: 30px 36px 30px;
+  border-radius: 3px;
+  border: 1.5px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--linen);
+}
+[data-theme="garden"] .receipt-strip-content::before { /* washi tape */
+  inset: auto;
+  top: -13px;
+  left: 50%;
+  width: 130px;
+  height: 28px;
+  z-index: 2;
+  transform: translateX(-50%) rotate(-1deg);
+  background: var(--pink);
+  mix-blend-mode: normal;
+  clip-path: var(--torn);
+}
+@media (max-width: 560px) {
+  [data-theme="garden"] .receipt-strip { padding: 28px 10px 60px; }
+  [data-theme="garden"] .receipt-strip-content { padding: 24px 18px; }
+}
+
+/* ── Logo + hero ─────────────────────────────────────────────────────────── */
+.garden-logo-row { display: flex; justify-content: center; padding-top: 4px; }
+.garden-logo {
+  font-family: var(--hand);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--ink);
+  display: inline-block;
+  transform: rotate(-1deg);
+}
+.garden-logo span { color: var(--wine); }
+.garden-hero { position: relative; text-align: center; padding: 34px 0 6px; }
+.garden-hero h1 {
+  font-family: var(--display-face);
+  font-size: clamp(38px, 7vw, 64px);
+  line-height: .98;
+  margin: 0;
+  letter-spacing: 0;
+}
+.garden-hero h1 em {
+  font-family: var(--script);
+  font-style: normal;
+  color: var(--wine);
+  font-size: 1.02em;
+  letter-spacing: 0;
+  display: inline-block;
+  transform: rotate(-1deg);
+  margin-top: 6px;
+}
+.garden-hero p {
+  font-family: var(--hand);
+  font-size: 22px;
+  color: var(--ink-muted);
+  margin: 14px auto 0;
+  max-width: 30ch;
+  line-height: 1.25;
+}
+.garden-swash { display: block; margin: 8px auto 0; width: min(240px, 60%); color: var(--glaze); }
+.garden-doodle { position: absolute; pointer-events: none; }
+.garden-doodle--vase { width: 78px; left: -4px; top: 20px; transform: rotate(-3deg); }
+.garden-doodle--bowls { width: 92px; right: -2px; top: 18px; transform: rotate(3deg); }
+@media (max-width: 640px) {
+  .garden-hero { padding-top: 64px; }
+  .garden-doodle--vase { width: 40px; left: 6px; top: 4px; }
+  .garden-doodle--bowls { width: 58px; right: 4px; top: 18px; }
+}
+
+/* ── Nav: paper tags hanging off a drawn vine ────────────────────────────── */
+[data-theme="garden"] .receipt-nav {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 18px;
+  margin-top: 18px;
+  padding: 26px 4px 14px;
+  border-bottom: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 30' preserveAspectRatio='none' fill='none' stroke='%231f1c17' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 10 C40 2 70 18 120 9 S200 4 238 12'/%3E%3Cpath d='M38 7 q-8 -7 -2 -12 q6 5 2 12z M96 12 q2 -10 10 -10 q0 8 -10 10z M160 6 q-6 -8 1 -11 q5 6 -1 11z M206 8 q4 -8 11 -6 q-3 7 -11 6z' fill='%23cfe3c1'/%3E%3C/svg%3E") top center / 100% 26px no-repeat;
+}
+[data-theme="garden"] .receipt-nav-links { gap: 10px; font-size: inherit; font-weight: 400; letter-spacing: 0; justify-content: center; }
+[data-theme="garden"] .receipt-nav-link,
+[data-theme="garden"] .receipt-nav-signin {
+  position: relative;
+  font-family: var(--hand);
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1.5px solid var(--ink);
+  border-radius: 3px 3px 10px 3px;
+  padding: 12px 11px 7px;
+  box-shadow: 2px 2px 0 var(--linen);
+  transform: rotate(-1deg);
+  transform-origin: top center;
+  transition: transform .25s ease, color .2s;
+}
+[data-theme="garden"] .receipt-nav-link:nth-child(2n) { transform: rotate(1deg); }
+[data-theme="garden"] .receipt-nav-link:nth-child(3n) { transform: rotate(-.5deg); }
+[data-theme="garden"] .receipt-nav-link::after,
+[data-theme="garden"] .receipt-nav-signin::after { /* punched hole */
+  content: '';
+  position: absolute;
+  left: calc(50% - 3px);
+  top: 3px;
+  width: 5px;
+  height: 5px;
+  border: 1.3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--bg-well);
+}
+[data-theme="garden"] .receipt-nav-link:hover,
+[data-theme="garden"] .receipt-nav-signin:hover { transform: rotate(0); color: var(--wine); background: var(--bg); }
+[data-theme="garden"] .receipt-nav-link--active { background: var(--mint); color: var(--ink); }
+[data-theme="garden"] .receipt-nav-link--muted { color: var(--ink-muted); font-size: 16px; }
+
+/* ── Section headings ────────────────────────────────────────────────────── */
+[data-theme="garden"] .receipt-section-bar {
+  background: none;
+  color: var(--ink);
+  padding: 0 0 12px;
+  align-items: flex-end;
+  font-family: var(--display-face);
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 12' preserveAspectRatio='none' fill='none' stroke='%231f1c17' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 7 C60 2 110 11 160 6 S260 3 297 7'/%3E%3C/svg%3E") left bottom / 100% 10px no-repeat;
+}
+[data-theme="garden"] .receipt-section-bar-count {
+  font-family: var(--hand);
+  font-size: 18px;
+  letter-spacing: 0;
+  color: var(--ink-muted);
+}
+
+/* ── Line items, leaders, dividers ───────────────────────────────────────── */
+[data-theme="garden"] .receipt-line-item .leader { border-bottom: 1.5px dashed var(--border); }
+[data-theme="garden"] .receipt-date-row,
+[data-theme="garden"] .receipt-tear::before { border-color: var(--border); }
+[data-theme="garden"] .divider-major,
+[data-theme="garden"] .divider-minor,
+[data-theme="garden"] .divider-decorative { color: var(--border); overflow: hidden; white-space: nowrap; user-select: none; }
+
+/* ── Photos: full-color polaroids with a strip of tape ───────────────────── */
+[data-theme="garden"] .receipt-photo-frame {
+  border: 1.5px solid var(--ink);
+  padding: 6px 6px 14px;
+  background: var(--bg);
+  box-shadow: 5px 5px 0 var(--linen);
+  transform: rotate(-1deg);
+}
+[data-theme="garden"] .receipt-photo-frame img { filter: none; }
+/* the pots sit on the gingham tablecloth (photos are cut out) */
+[data-theme="garden"] .receipt-photo-frame > img,
+[data-theme="garden"] .receipt-photo-frame > div { background: var(--gingham); background-size: 24px 24px; }
+[data-theme="garden"] .receipt-photo-frame::after { /* tape instead of halftone */
+  inset: auto;
+  top: -7px;
+  left: 50%;
+  width: 46%;
+  height: 14px;
+  transform: translateX(-50%) rotate(1deg);
+  mix-blend-mode: normal;
+  background: var(--butter);
+  clip-path: var(--torn);
+}
+[data-theme="garden"] .receipt-polaroid-caption { font-family: var(--script); font-size: 15px; }
+
+/* ── Stamps become handwritten notes in a wobbly circle ──────────────────── */
+[data-theme="garden"] .receipt-stamp { font-family: var(--hand); text-shadow: none; text-transform: lowercase; }
+[data-theme="garden"] .receipt-stamp-badge {
+  font-family: var(--hand);
+  font-size: 17px;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  color: var(--wine);
+  border: 2px solid var(--wine);
+  border-radius: var(--wobbly);
+  background: var(--bg);
+  padding: 3px 12px 5px;
+  opacity: 1;
+}
+[data-theme="garden"] .receipt-stamp-badge--red { color: var(--vermilion); border-color: var(--vermilion); }
+
+/* ── Buttons + links: chunky hand-drawn, like the dinners site ───────────── */
+[data-theme="garden"] .receipt-action-btn,
+[data-theme="garden"] button.font-mono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--hand);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  color: var(--ink);
+  background: var(--butter);
+  border: 2.5px solid var(--ink);
+  border-radius: var(--wobbly);
+  padding: 9px 20px 11px;
+  box-shadow: 3px 4px 0 var(--ink);
+  transition: transform .12s, box-shadow .12s;
+}
+[data-theme="garden"] button.font-mono::before,
+[data-theme="garden"] button.font-mono::after { content: none; }
+[data-theme="garden"] .receipt-action-btn:hover,
+[data-theme="garden"] button.font-mono:hover {
+  background: var(--butter);
+  color: var(--ink);
+  transform: translate(-1px, -1px) rotate(-1deg);
+  box-shadow: 4px 6px 0 var(--ink);
+}
+[data-theme="garden"] .receipt-action-btn:active,
+[data-theme="garden"] button.font-mono:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+[data-theme="garden"] .receipt-action-btn:disabled { background: var(--linen); color: var(--ink-muted); border-color: var(--ink-muted); box-shadow: none; transform: none; }
+/* the main call to action (bid / buy) is pink, like .btn.red on the dinners site */
+[data-theme="garden"] .receipt-action-btn,
+[data-theme="garden"] .receipt-action-btn:hover { background: var(--pink); color: var(--ink); }
+/* secondary / ghost / danger variants of <Button> */
+[data-theme="garden"] button.font-mono.text-\[var\(--ink-muted\)\] { background: var(--bg); }
+[data-theme="garden"] button.font-mono.text-\[var\(--error\)\] { background: var(--bg); color: var(--wine); border-color: var(--wine); box-shadow: 3px 4px 0 var(--wine); }
+[data-theme="garden"] button.font-mono.px-0 { background: none; border: 0; box-shadow: none; padding: 4px 0; color: var(--ink); text-decoration: underline wavy var(--vermilion); text-underline-offset: 4px; }
+
+[data-theme="garden"] .receipt-view-item-link {
+  font-family: var(--hand);
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  color: var(--ink);
+  border-bottom: 0;
+  text-decoration: underline wavy var(--vermilion);
+  text-underline-offset: 4px;
+}
+[data-theme="garden"] .receipt-view-item-link:hover { color: var(--wine); }
+
+/* ── Forms ───────────────────────────────────────────────────────────────── */
+[data-theme="garden"] .receipt-input {
+  font-family: var(--font-body);
+  font-size: 16px;
+  border-bottom: 2px dashed var(--ink-muted);
+  padding: 6px 2px;
+}
+[data-theme="garden"] .receipt-input:focus { border-bottom: 2px solid var(--wine); }
+[data-theme="garden"] label {
+  font-family: var(--hand);
+  font-size: 18px !important;
+  letter-spacing: 0 !important;
+  text-transform: lowercase !important;
+  color: var(--ink) !important;
+}
+
+/* ── Modals ──────────────────────────────────────────────────────────────── */
+[data-theme="garden"] .receipt-modal {
+  position: relative;
+  background: var(--bg);
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  max-width: 420px;
+  padding: 30px 28px 26px;
+  box-shadow: 5px 5px 0 var(--linen);
+  transform: rotate(-.5deg);
+}
+[data-theme="garden"] .receipt-modal::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 110px;
+  height: 26px;
+  transform: translateX(-50%) rotate(-1deg);
+  background: var(--mint);
+  clip-path: var(--torn);
+}
+
+/* ── Footer + theme switch ───────────────────────────────────────────────── */
+.garden-footer {
+  text-align: center;
+  margin-top: 34px;
+  padding-top: 8px;
+  font-family: var(--hand);
+  font-size: 21px;
+  color: var(--ink);
+}
+.garden-footer-sprig { width: 120px; display: block; margin: 0 auto 6px; }
+.garden-footer-small { font-size: 16px; color: var(--ink-muted); margin-top: 4px; }
+.garden-theme-toggle {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 50;
+  font-family: var(--hand);
+  font-size: 16px;
+  line-height: 1;
+  color: var(--ink-muted);
+  background: var(--bg);
+  border: 1.5px solid var(--ink-muted);
+  border-radius: var(--wobbly);
+  padding: 6px 12px 8px;
+  cursor: pointer;
+  transform: rotate(1deg);
+}
+.garden-theme-toggle:hover { color: var(--wine); border-color: var(--wine); }
+@media (max-width: 640px) {
+  /* keep it off the content: sit under the page instead of floating */
+  .garden-theme-toggle { position: static; display: block; margin: -48px auto 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
 }

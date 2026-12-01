@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "echo 'tors-bored deploys to Hetzner via .github/workflows/deploy.yml; skipping Vercel build' && exit 0"
+}
