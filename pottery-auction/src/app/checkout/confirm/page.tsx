@@ -11,6 +11,9 @@ import ReceiptChrome from '@/components/theme/receipt/ReceiptChrome';
 import ReceiptFooterChrome from '@/components/theme/receipt/ReceiptFooterChrome';
 import ReceiptPhotoFrame from '@/components/theme/receipt/ReceiptPhotoFrame';
 import PaymentProcessing from './PaymentProcessing';
+import { cookies } from 'next/headers';
+import { Fragment } from 'react';
+import { GardenShell } from '@/components/theme/garden/GardenCheckout';
 
 interface Props {
   searchParams: Promise<{ order_id?: string }>;
@@ -64,6 +67,65 @@ export default async function CheckoutConfirmPage({ searchParams }: Props) {
   }));
 
   const order = { ...orderRow, order_items: orderItemsMapped };
+
+
+  const theme = (await cookies()).get('theme')?.value ?? 'garden';
+  if (theme === 'garden') {
+    const firstSku = orderItemsMapped[0]?.item?.sku;
+    const pics = orderItemsMapped.filter((oi) => oi.item?.images?.length).slice(0, 3);
+    return (
+      <GardenShell seed={order.id}>
+        {order.status === 'pending' ? (
+          <PaymentProcessing orderId={order.id} />
+        ) : order.status === 'cancelled' ? (
+          <div className="garden-notice">
+            <h1 className="garden-notice-title">that payment didn&apos;t go through</h1>
+            <p>no money left your account. you can try again, maybe with a different card.</p>
+            {firstSku && <Link href={`/checkout?sku=${firstSku}`} className="receipt-action-btn">try again</Link>}
+          </div>
+        ) : (
+          <div className="garden-done">
+            <div className="garden-done-head">
+              <div className="garden-bidslip-kicker">thank you!</div>
+              <h1 className="garden-notice-title">it&apos;s yours</h1>
+              <p>tor will wrap it up and ship it in 5 to 7 days. we sent a confirmation to your email.</p>
+            </div>
+            {pics.length > 0 && (
+              <div className="garden-done-pics">
+                {pics.map((oi) => (
+                  <ReceiptPhotoFrame key={oi.id} src={oi.item!.images![0]} alt={oi.item!.title ?? ''} title={oi.item!.title ?? ''} size="lg" />
+                ))}
+              </div>
+            )}
+            <div className="garden-co-card">
+              <h2 className="garden-co-step">your order</h2>
+              <dl className="garden-co-sum">
+                {orderItemsMapped.map((oi) => (
+                  <Fragment key={oi.id}><dt>{oi.item?.title?.toLowerCase() ?? 'a pot'}</dt><dd>{formatCents(oi.price_cents)}</dd></Fragment>
+                ))}
+                <dt>shipping</dt><dd>{order.shipping_cents ? formatCents(order.shipping_cents) : 'free'}</dd>
+                <dt>tax</dt><dd>{formatCents(order.tax_cents)}</dd>
+              </dl>
+              <div className="garden-co-total"><span>paid</span><span>{formatCents(order.total_cents)}</span></div>
+              {order.shipping_name && (
+                <div className="garden-done-ship">
+                  <div className="garden-price-label">shipping to</div>
+                  <div>{order.shipping_name}</div>
+                  <div>{order.shipping_line1}{order.shipping_line2 ? `, ${order.shipping_line2}` : ''}</div>
+                  <div>{order.shipping_city}, {order.shipping_state} {order.shipping_postal_code}</div>
+                </div>
+              )}
+              <div className="garden-done-ref">order {order.id.slice(0, 8).toLowerCase()} · {formatReceiptTimestamp(order.created_at).toLowerCase()}</div>
+            </div>
+            <div className="garden-done-actions">
+              <Link href={`/account/orders/${order.id}`} className="receipt-action-btn">see my order</Link>
+              <Link href="/browse" className="receipt-view-item-link">keep browsing &rarr;</Link>
+            </div>
+          </div>
+        )}
+      </GardenShell>
+    );
+  }
 
   // Deterministic codes from order ID — no randomness, stable on refresh
   const hashCode = (str: string) => [...str].reduce((a, c) => a + c.charCodeAt(0), 0);

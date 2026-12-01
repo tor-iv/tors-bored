@@ -1591,6 +1591,57 @@ html {
 .garden-bidslip-quick button:hover { background: var(--bg-well); }
 .garden-bidslip-quick button[aria-pressed="true"] { background: var(--butter); }
 .garden-bidslip .garden-note { margin: 0; }
+
+/* ── Garden checkout + confirmation ──────────────────────────────────────── */
+.garden-notice { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 34px 0 10px; }
+.garden-notice p { margin: 0; max-width: 44ch; font-size: 16px; line-height: 1.6; color: var(--ink-muted); }
+.garden-notice-title { font-family: var(--display-face); font-size: clamp(30px, 5vw, 40px); line-height: 1.05; margin: 0; }
+.garden-notice-photo { width: min(260px, 70%); margin-bottom: 8px; }
+.garden-notice-photo .receipt-photo-frame, .garden-co-pot .receipt-photo-frame, .garden-done-pics .receipt-photo-frame { aspect-ratio: 4 / 5 !important; }
+.garden-co { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 30px; align-items: start; margin-top: 26px; }
+@media (max-width: 680px) { .garden-co { grid-template-columns: 1fr; gap: 24px; } }
+.garden-co-pot { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 20px; }
+@media (max-width: 680px) {
+  .garden-co-pot { position: static; display: grid; grid-template-columns: 110px 1fr; gap: 4px 16px; align-items: center; }
+  .garden-co-pot .garden-bidslip-kicker { grid-column: 1 / -1; }
+  .garden-co-pot > :nth-child(2) { grid-row: span 3; }
+}
+.garden-co-title { font-family: var(--display-face); font-size: 24px; line-height: 1.1; margin: 4px 0 0; }
+.garden-co-price { font-family: var(--hand); font-size: 30px; line-height: 1; }
+.garden-co-main { display: flex; flex-direction: column; gap: 16px; }
+.garden-co-main form { display: flex; flex-direction: column; gap: 16px; }
+.garden-co-card {
+  background: var(--bg);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 var(--linen);
+  padding: 16px 18px 18px;
+}
+.garden-co-step { display: flex; align-items: center; gap: 10px; font-family: var(--display-face); font-size: 22px; line-height: 1.1; margin: 0 0 12px; }
+.garden-co-step span {
+  flex: none;
+  width: 28px; height: 28px;
+  display: grid; place-items: center;
+  font-family: var(--hand); font-size: 17px;
+  background: var(--mint);
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+}
+.garden-co-sum { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; margin: 0; font-size: 15px; }
+.garden-co-sum dt { color: var(--ink-muted); }
+.garden-co-sum dd { margin: 0; text-align: right; font-family: var(--hand); font-size: 18px; }
+.garden-co-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1.5px dashed var(--border); margin-top: 10px; padding-top: 8px; font-family: var(--hand); font-size: 20px; }
+.garden-co-total span:last-child { font-size: 34px; color: var(--wine); line-height: 1; }
+.garden-co-error p { margin: 0; color: var(--ink-muted); line-height: 1.6; }
+.garden-done { display: flex; flex-direction: column; align-items: center; gap: 22px; margin-top: 24px; }
+.garden-done-head { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.garden-done-head p { margin: 0; max-width: 44ch; color: var(--ink-muted); line-height: 1.6; }
+.garden-done-pics { display: flex; justify-content: center; gap: 18px; width: 100%; }
+.garden-done-pics > * { width: min(220px, 60%) !important; }
+.garden-done .garden-co-card { width: 100%; max-width: 440px; }
+.garden-done-ship { margin-top: 14px; font-size: 15px; line-height: 1.5; }
+.garden-done-ref { margin-top: 12px; font-size: 13px; color: var(--ink-muted); }
+.garden-done-actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: center; }
 [data-theme="garden"] .garden-bidslip-input input:focus { outline: none !important; box-shadow: none !important; border: 0 !important; }
 .garden-bidslip-input input::-webkit-outer-spin-button,
 .garden-bidslip-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }

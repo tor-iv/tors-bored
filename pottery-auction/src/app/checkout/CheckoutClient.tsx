@@ -43,6 +43,31 @@ const receiptAppearance: Appearance = {
   },
 };
 
+// Garden look: cream fields, ink borders, rounded like the bid slip.
+const gardenAppearance: Appearance = {
+  theme: 'stripe',
+  variables: {
+    colorPrimary: '#4e7457',
+    colorBackground: '#fffdf7',
+    colorText: '#1f1c17',
+    colorTextSecondary: '#5f584a',
+    colorDanger: '#9b2226',
+    fontFamily: '"Shantell Sans", ui-rounded, system-ui, sans-serif',
+    fontSizeBase: '16px',
+    spacingUnit: '4px',
+    borderRadius: '6px',
+  },
+  rules: {
+    '.Input': { border: '1.5px solid #1f1c17', boxShadow: 'none', padding: '10px 12px' },
+    '.Input:focus': { border: '1.5px solid #1f1c17', boxShadow: '0 0 0 3px #cfe3c1' },
+    '.Label': { fontSize: '14px', color: '#5f584a' },
+    '.Tab': { border: '1.5px solid #1f1c17', boxShadow: 'none' },
+    '.Tab--selected': { backgroundColor: '#cfe3c1', borderColor: '#1f1c17', color: '#1f1c17' },
+  },
+};
+
+const gardenFonts = [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@400;600&display=swap' }];
+
 interface CheckoutItemData {
   id: string;
   sku: string;
@@ -52,6 +77,7 @@ interface CheckoutItemData {
 
 interface CheckoutClientProps {
   item: CheckoutItemData;
+  variant?: 'receipt' | 'garden';
 }
 
 function formatCents(cents: number): string {
@@ -228,9 +254,77 @@ function CheckoutForm({ orderId }: { orderId: string }) {
   );
 }
 
+
+// ─── Garden variant ───────────────────────────────────────────────────────────
+
+function GardenSummary({ amounts }: { amounts: OrderTotals }) {
+  return (
+    <div className="garden-co-card">
+      <h2 className="garden-co-step"><span>1</span> what it comes to</h2>
+      <dl className="garden-co-sum">
+        <dt>the pot</dt><dd>{formatCents(amounts.subtotalCents)}</dd>
+        <dt>shipping</dt><dd>{amounts.shippingCents ? formatCents(amounts.shippingCents) : 'free'}</dd>
+        <dt>ny sales tax</dt><dd>{formatCents(amounts.taxCents)}</dd>
+      </dl>
+      <div className="garden-co-total">
+        <span>total</span>
+        <span>{formatCents(amounts.totalCents)}</span>
+      </div>
+    </div>
+  );
+}
+
+function GardenCheckoutForm({ orderId, totalCents }: { orderId: string; totalCents: number }) {
+  const stripe = useStripe();
+  const elements = useElements();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!stripe || !elements) return;
+    setIsSubmitting(true);
+    setErrorMessage(null);
+    const { error } = await stripe.confirmPayment({
+      elements,
+      confirmParams: { return_url: `${window.location.origin}/checkout/confirm?order_id=${orderId}` },
+    });
+    if (error) {
+      setErrorMessage(error.message ?? 'that payment didn’t go through. try again?');
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <div className="garden-co-card">
+        <h2 className="garden-co-step"><span>2</span> where should it go?</h2>
+        <AddressElement options={{ mode: 'shipping', defaultValues: { address: { country: 'US' } } }} />
+      </div>
+      <div className="garden-co-card">
+        <h2 className="garden-co-step"><span>3</span> how are you paying?</h2>
+        <PaymentElement />
+      </div>
+      {errorMessage && <p className="garden-note" role="alert">{errorMessage.toLowerCase()}</p>}
+      <button
+        type="submit"
+        disabled={!stripe || !elements || isSubmitting}
+        className="receipt-action-btn garden-cta"
+        style={{ cursor: isSubmitting ? 'wait' : undefined }}
+      >
+        {isSubmitting ? 'paying…' : `pay ${formatCents(totalCents)}`}
+      </button>
+      <p className="garden-bidslip-fine">
+        payments go through stripe, tor never sees your card. your pot gets wrapped up and shipped in 5 to 7 days.
+      </p>
+    </form>
+  );
+}
+
 // ─── Main export ──────────────────────────────────────────────────────────────
 
-export default function CheckoutClient({ item }: CheckoutClientProps) {
+export default function CheckoutClient({ item, variant = 'receipt' }: CheckoutClientProps) {
+  const garden = variant === 'garden';
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [orderId, setOrderId] = useState<string | null>(null);
   const [amounts, setAmounts] = useState<OrderTotals | null>(null);
@@ -262,6 +356,18 @@ export default function CheckoutClient({ item }: CheckoutClientProps) {
       .finally(() => setIsLoading(false));
   }, [item.sku]);
 
+  if (garden && isLoading) {
+    return <p className="garden-empty">getting your total ready…</p>;
+  }
+  if (garden && error) {
+    return (
+      <div className="garden-co-card garden-co-error">
+        <h2 className="garden-co-step">checkout can&apos;t start right now</h2>
+        <p>{error}</p>
+      </div>
+    );
+  }
+
   if (isLoading) {
     return (
       <div
@@ -288,6 +394,17 @@ export default function CheckoutClient({ item }: CheckoutClientProps) {
   }
 
   if (!clientSecret || !orderId || !amounts) return null;
+
+  if (garden) {
+    return (
+      <>
+        <GardenSummary amounts={amounts} />
+        <Elements stripe={getStripe()} options={{ clientSecret, appearance: gardenAppearance, fonts: gardenFonts }}>
+          <GardenCheckoutForm orderId={orderId} totalCents={amounts.totalCents} />
+        </Elements>
+      </>
+    );
+  }
 
   return (
     <>

@@ -10,6 +10,7 @@ import ReceiptFooterChrome from '@/components/theme/receipt/ReceiptFooterChrome'
 import ReceiptPhotoFrame from '@/components/theme/receipt/ReceiptPhotoFrame';
 import CheckoutClient from './CheckoutClient';
 import SignInGate from './SignInGate';
+import { GardenNotice, GardenShell, GardenCheckoutPot } from '@/components/theme/garden/GardenCheckout';
 
 interface Props {
   searchParams: Promise<{ sku?: string }>;
@@ -79,7 +80,10 @@ export default async function CheckoutPage({ searchParams }: Props) {
   const cookieStore = await cookies();
   const theme = cookieStore.get('theme')?.value ?? 'garden';
 
+  const garden = theme === 'garden';
+
   if (!sku) {
+    if (garden) return <GardenNotice title="which pot?" body="this checkout link is missing the pot it's for. pick one from the shop and try again." href="/shop" cta="go to the shop" />;
     return <ErrorShell message="NO ITEM SPECIFIED" />;
   }
 
@@ -105,6 +109,13 @@ export default async function CheckoutPage({ searchParams }: Props) {
     .where(eq(items.sku, sku))
     .limit(1);
 
+  if (!item && garden) {
+    return <GardenNotice title="can't find that pot" body="it may have been taken down. there's plenty more to look at." />;
+  }
+  if (item && item.listing_type !== 'buy_now' && garden) {
+    return <GardenNotice title="this one's up for auction" body="you can't buy it outright, but you can bid on it." href={item.sku ? `/auctions#lot-${item.sku}` : '/auctions'} cta="go bid on it" />;
+  }
+
   if (!item) {
     return <ErrorShell message="ITEM NOT FOUND" />;
   }
@@ -122,6 +133,33 @@ export default async function CheckoutPage({ searchParams }: Props) {
   const now = new Date();
   const dateStr = now.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit' });
   const ticketCode = `CHECKOUT-${sku.toUpperCase()}`;
+
+  if ((isSold || isReservedByOther) && garden) {
+    return (
+      <GardenNotice
+        title={isSold ? 'this one found a home' : 'someone is checking out with this one'}
+        body={isSold ? 'it sold already. tor makes new pots all the time, so have a look around.' : 'their spot is held for 15 minutes. if they let it go, it comes right back. try again in a bit.'}
+        image={{ src: item.images?.[0], alt: item.title }}
+        stamp={isSold ? 'sold' : 'on hold'}
+      />
+    );
+  }
+
+  if (garden) {
+    return (
+      <GardenShell seed={ticketCode}>
+        <div className="garden-co">
+          <GardenCheckoutPot title={item.title} image={item.images?.[0]} price={item.buy_now_price ?? 0} sku={item.sku ?? sku} />
+          <div className="garden-co-main">
+            <CheckoutClient
+              variant="garden"
+              item={{ id: item.id, sku: item.sku ?? sku, title: item.title, buyNowPrice: item.buy_now_price ?? 0 }}
+            />
+          </div>
+        </div>
+      </GardenShell>
+    );
+  }
 
   if (isSold || isReservedByOther) {
     return (

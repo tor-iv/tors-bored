@@ -5,6 +5,7 @@ import AuthModal from '@/components/auth/AuthModal';
 import ReceiptPage from '@/components/theme/receipt/ReceiptPage';
 import ReceiptChrome from '@/components/theme/receipt/ReceiptChrome';
 import ReceiptFooterChrome from '@/components/theme/receipt/ReceiptFooterChrome';
+import { useTheme } from '@/contexts/ThemeContext';
 
 interface Props {
   sku: string;
@@ -12,6 +13,22 @@ interface Props {
 
 export default function SignInGate({ sku }: Props) {
   const [showAuth, setShowAuth] = useState(false);
+  const { theme } = useTheme();
+
+  if (theme === 'garden') {
+    return (
+      <ReceiptPage>
+        <ReceiptChrome />
+        <div className="garden-notice">
+          <h1 className="garden-notice-title">sign in to take it home</h1>
+          <p>so tor knows who it&apos;s going to and where to ship it. it only takes a second, and you&apos;ll come right back here.</p>
+          <button className="receipt-action-btn" onClick={() => setShowAuth(true)}>sign in</button>
+        </div>
+        <ReceiptFooterChrome barcodeSeed={`CHECKOUT-${sku}`} />
+        <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} />
+      </ReceiptPage>
+    );
+  }
 
   return (
     <ReceiptPage>
