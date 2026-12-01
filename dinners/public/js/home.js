@@ -2,8 +2,10 @@ import './play.js';
 import { stool, underline, fmtDate, esc, api, plural, $ } from './art.js';
 import { mountRules } from './themes.js';
 import { mountHeroDoodles } from './table-doodles.js';
+import { mountHomeScene, platedDoodle, themeDoodleId } from './home-scene.js';
 mountRules();
 mountHeroDoodles($('.hero'));
+mountHomeScene();
 $('#ul').innerHTML = underline;
 const board = $('#board');
 function card(d) {
@@ -13,6 +15,7 @@ function card(d) {
     const low = d.seats_left <= 3;
     const note = full ? 'all booked up, sorry!' : low ? `only ${plural(d.seats_left, 'seat')} left!` : `${d.seats_left} of ${d.capacity} seats open`;
     return `<article class="card">
+    <div class="card-plate">${platedDoodle(themeDoodleId(d.theme || d.title), d.id * 7)}</div>
     <div class="date-stamp">${esc(day)} &middot; ${esc(time)}</div>
     <h2>${esc(d.title)}</h2>
     ${d.theme ? `<div class="theme-chip">theme: ${esc(d.theme)}</div>` : ''}
